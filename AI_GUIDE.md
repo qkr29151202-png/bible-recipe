@@ -1,4 +1,4 @@
-# AI_GUIDE — 통독레시피 유지보수·레시피 추가
+# AI_GUIDE — 통성경(통독레시피) 유지보수·레시피 추가
 
 > 앞으로 이 앱을 고치거나 다음 레시피(r02~r52)를 추가하는 AI/개발자를 위한 안내.
 
@@ -27,9 +27,15 @@
 ### `bible_recipe_meta/progress`
 ```json
 { "completed": { "r01": { "done": true, "at": "ISO" } },
-  "memos": { "r01": "메모 텍스트" }, "updatedAt": "ISO" }
+  "memos": { "r01": "메모 텍스트" },
+  "highlights": { "r01": [ { "id": "h…", "mode": "summary"|"full", "cardIdx": 1, "pIdx": 0,
+      "start": 0, "end": 12, "quote": "선택한 구절", "note": "메모 텍스트(빈 문자열 가능)",
+      "color": "yellow"|"green"|"blue"|"pink", "createdAt": "ISO", "updatedAt": "ISO(선택)" } ] },
+  "updatedAt": "ISO" }
 ```
-앱은 `:commit` + updateMask(`completed`/`memos`/`updatedAt`)로 최상위 맵을 통째로 쓴다.
+앱은 `:commit` + updateMask(`completed`/`memos`/`highlights`/`updatedAt`)로 최상위 맵을 통째로 쓴다.
+- `highlights[recipeId][]`의 `mode`+`cardIdx`(그 모드의 스텝 인덱스)+`pIdx`(카드 안 형광펜 가능 문단 순번)가 앵커, `start`/`end`는 그 문단 `textContent` 안의 문자 오프셋, `quote`가 원문과 다르면 `indexOf(quote)`로 재탐색하고 없으면 조용히 건너뛴다.
+- 형광펜 가능 문단 = `HL_SELECTOR`(`.para`, `.ckv-txt`, `.cover-oneliner [data-tts]`, `.keyline [data-tts]`, `.story-k`, `.story-text`, `.pt-txt`, `.point-text`, `.csum-head`, `.csum-text`, `.flow-v`, `.stage-sum`, `.cross-title`, `.cross-note`, `.cross-item h4`). 새 카드 종류를 추가하면 렌더 시 `[data-hl-p]` 앵커가 자동 부여된다.
 
 ### `bible_recipe_items/rNN`
 ```
@@ -63,7 +69,9 @@
 - 잠금: `hashPin`(salt `bible-recipe-v1`) ↔ `PIN_HASH`, 5회 실패 30초 잠금, Face ID(WebAuthn, `localStorage bible_recipe_webauthn_v1`).
 - 데이터: `loadData()` → catalog+progress → `ensureItem(id)` → `state.items[id]`.
 - 오늘/목차: `renderToday()`, `renderToc()`.
-- 뷰어: `stepDefs()` (summary 5장 / full 9장) → `renderCard()` 종류 cover·story·points·diagrams·crossSummary·overview·section·cross. 스와이프는 `#v-scroll` touch 이벤트, 키보드 ←/→.
+- 뷰어: `stepDefs()` (summary 5장 / full 9장) → `renderCard()` 종류 cover·story·points·diagrams·crossSummary·overview·section·cross. 스와이프는 `#v-scroll` touch 이벤트, 키보드 ←/→(선택 중·모달 열림 시 제외).
+- 카드 넘김 유도: `renderViewer()`가 한 장씩 모드에서 `.step-stage`(우측 15px 패딩) 안에 카드 + `.peek-next`(다음 카드 모서리 15px 노출, 탭 시 다음)를 그리고, `updateStepNav()`가 `#step-nav`(`◀ 이전 | n / N | 다음: ② 제목 →`)·`#sn-hint`(`옆으로 밀어서 넘기기 →`)를 갱신한다. `stepTitle()`이 카드별 제목을 만든다. 전체 펼치기에서는 숨김.
+- 형광펜·메모: `selectionchange`/`mouseup`/`touchend` → `evalHlSelection()` → `#hl-bar`(🖍️ 하이라이트 · 메모) → `#hl-modal`(구절·4색·메모) → `commitHighlights()` → `applyHighlights()`가 `mark.hl`로 감싼다(메모 있으면 CSS `::after`로 📝, `textContent` 불변). `mark.hl` 탭 → 같은 모달에서 수정/삭제(삭제는 2탭 확인).
 - 읽어주기: `collectTtsText()`가 `[data-tts]` 요소를 모아 `chunkText()` → SpeechSynthesis(ko-KR).
 - 확대: `openImgModal()` (핀치·드래그·더블탭·휠).
 - 진행 저장: `toggleDone()`, `saveMemo()` → `fsCommit(DOC_PROGRESS, …)`.

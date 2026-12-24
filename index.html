@@ -7,19 +7,19 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="통독레시피">
+<meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#0C0C0E">
-<meta name="app-version" content="20261224-2350">
+<meta name="app-version" content="20261224-2359">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#F5F1E8'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=book1">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=book1">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/bible-recipe/AI_GUIDE.md">
-<title>통독레시피</title>
+<title>통성경</title>
 <style>
   /* ============================================================
-     통독레시피 — 성경통독 레시피 52 (개인 전용 PWA)
+     통성경 — 성경통독 레시피 52 (개인 전용 PWA)
      껍데기 앱 코드만 저장소에 둔다. 본문·도식 이미지는 Firestore 에서만 읽는다.
      ============================================================ */
   :root {
@@ -585,6 +585,107 @@
   .v-ico-btn .dotmark { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
   .v-ico-btn.active { background: var(--accent-soft); }
 
+  /* ---------- highlight (형광펜) ---------- */
+  :root {
+    --hl-yellow: rgba(242, 193, 78, .34);
+    --hl-green: rgba(123, 228, 149, .27);
+    --hl-blue: rgba(125, 184, 255, .30);
+    --hl-pink: rgba(255, 139, 123, .30);
+  }
+  html[data-theme="light"] {
+    --hl-yellow: rgba(255, 211, 61, .62);
+    --hl-green: rgba(108, 219, 140, .45);
+    --hl-blue: rgba(125, 184, 255, .42);
+    --hl-pink: rgba(255, 139, 152, .42);
+  }
+  #v-content { -webkit-user-select: text; user-select: text; }
+  mark.hl {
+    color: inherit; border-radius: 4px; padding: 1px 0; cursor: pointer;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    -webkit-touch-callout: none; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .04);
+  }
+  mark.hl.hl-yellow { background: var(--hl-yellow); }
+  mark.hl.hl-green { background: var(--hl-green); }
+  mark.hl.hl-blue { background: var(--hl-blue); }
+  mark.hl.hl-pink { background: var(--hl-pink); }
+  mark.hl.has-note::after {
+    content: "📝"; font-size: .62em; margin-left: 2px; vertical-align: .55em;
+    line-height: 1; letter-spacing: 0; pointer-events: none;
+  }
+  .hl-bar {
+    position: fixed; z-index: 125; height: 44px; padding: 0 17px; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 900;
+    letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .42), 0 0 0 3px rgba(242, 193, 78, .22);
+    animation: hlBarPop .16s ease both;
+  }
+  .hl-bar:active { transform: scale(.97); }
+  .hl-bar .hl-bar-ico { font-size: 15px; }
+  @keyframes hlBarPop { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: none; } }
+  .hl-quote-label { font-size: 10.5px; font-weight: 900; color: var(--faint); letter-spacing: .06em; margin: 0 2px 6px; }
+  .hl-quote {
+    margin: 0 0 12px; padding: 11px 13px 11px 14px; border-radius: 14px;
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    font-size: 13.5px; line-height: 1.65; font-weight: 700; color: var(--text);
+    max-height: 140px; overflow-y: auto; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .hl-colors { display: flex; align-items: center; gap: 9px; margin: 0 2px 10px; }
+  .hl-colors-label { font-size: 11px; font-weight: 800; color: var(--faint); margin-right: 2px; }
+  .hl-color {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); transition: transform .1s;
+  }
+  .hl-color[aria-pressed="true"] { border-color: var(--text); transform: scale(1.08); }
+  .hl-color.sw-yellow { background: #FFD64A; }
+  .hl-color.sw-green { background: #7BE495; }
+  .hl-color.sw-blue { background: #7DB8FF; }
+  .hl-color.sw-pink { background: #FF9A8F; }
+  .hl-sheet textarea { min-height: 104px; }
+  .ghost-btn.hl-del-btn { color: var(--rose); }
+  .ghost-btn.hl-del-btn.armed { background: var(--rose-soft); color: var(--rose); font-weight: 900; }
+
+  /* ---------- next-card peek + step nav ---------- */
+  .step-stage { position: relative; }
+  .step-stage.has-peek { padding-right: 15px; }
+  .peek-next {
+    position: absolute; top: 30px; bottom: 26px; right: 0; width: 15px;
+    border-radius: 0 14px 14px 0; border: 1px solid var(--line-strong); border-left: 0;
+    background: linear-gradient(180deg, var(--card-2) 0%, var(--card) 55%, var(--card-2) 100%);
+    box-shadow: 5px 8px 16px rgba(0, 0, 0, .28);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    color: var(--accent); padding: 0; overflow: hidden; transition: transform .12s;
+  }
+  .peek-next:active { transform: translateX(-3px); }
+  .peek-next .peek-txt {
+    writing-mode: vertical-rl; text-orientation: upright; font-size: 8.5px; font-weight: 900;
+    letter-spacing: .06em; line-height: 1; white-space: nowrap;
+  }
+  .peek-next .peek-arrow { font-size: 13px; font-weight: 900; line-height: 1; }
+  .step-nav { display: flex; align-items: center; gap: 7px; padding: 8px 12px 0; }
+  .sn-btn {
+    height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--fill);
+    display: flex; align-items: center; gap: 5px; padding: 0 11px; font-size: 12.5px; font-weight: 900;
+    color: var(--text); letter-spacing: -.01em; min-width: 0;
+  }
+  .sn-btn:disabled { opacity: .3; }
+  .sn-btn:active:not(:disabled) { transform: scale(.98); }
+  .sn-prev { flex: 0 0 auto; }
+  .sn-count { flex: 0 0 auto; padding: 0 1px; font-size: 12px; font-weight: 900; color: var(--accent); letter-spacing: .01em; }
+  .sn-next {
+    flex: 1 1 auto; justify-content: flex-end; min-width: 0;
+    background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent);
+  }
+  .sn-next .sn-next-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sn-next .sn-arr, .sn-prev .sn-arr { font-size: 10.5px; flex: 0 0 auto; }
+  .sn-next.is-last { justify-content: center; background: var(--fill); border-color: var(--line); color: var(--quiet); }
+  .sn-hint {
+    padding: 5px 12px 1px; text-align: center; font-size: 10.5px; font-weight: 800;
+    color: var(--accent); letter-spacing: .01em;
+    animation: hintNudge 1.9s ease-in-out infinite;
+  }
+  @keyframes hintNudge { 0%, 100% { transform: translateX(0); opacity: .72; } 50% { transform: translateX(5px); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .sn-hint { animation: none; } }
+
   /* ============================================================
      MODALS
      ============================================================ */
@@ -648,7 +749,7 @@
         <path d="M32 39.6V52" stroke="#C9A85C" stroke-width="2"/>
       </svg>
     </div>
-    <h1 class="lock-title">통독<b>레시피</b></h1>
+    <h1 class="lock-title">통<b>성경</b></h1>
     <div class="lock-kicker">성경통독 레시피 52 · 하나님의 맛있는 레시피</div>
     <p class="lock-sub" id="lock-sub">도협 전용 · PIN을 입력하면 열려요</p>
     <div class="lock-card">
@@ -664,7 +765,7 @@
       </button>
       <div id="faceid-msg" class="form-msg info" hidden></div>
     </div>
-    <div class="lock-foot">도협님 개인 전용 · 통독레시피</div>
+    <div class="lock-foot">도협님 개인 전용 · 통성경</div>
   </div>
 </div>
 
@@ -680,7 +781,7 @@
         </svg>
       </div>
       <div class="brand-text">
-        <div class="brand-name">통독레시피</div>
+        <div class="brand-name">통성경</div>
         <div class="brand-sub">성경통독 레시피 52</div>
       </div>
     </div>
@@ -715,7 +816,7 @@
       <div class="hero-ribbon">오늘의 레시피</div>
       <div class="hero-head">
         <div>
-          <div class="hero-kicker" id="hero-kicker">통독레시피</div>
+          <div class="hero-kicker" id="hero-kicker">통성경</div>
           <h2 class="hero-title" id="hero-title">불러오는 중…</h2>
           <div class="hero-badges" id="hero-badges"></div>
         </div>
@@ -757,7 +858,7 @@
     <div class="v-row1">
       <button id="v-back" class="v-back" type="button" aria-label="뒤로">←</button>
       <div class="v-title-wrap">
-        <div class="v-title" id="v-title">통독레시피</div>
+        <div class="v-title" id="v-title">통성경</div>
         <div class="v-sub" id="v-sub"></div>
       </div>
       <button id="v-theme-btn" class="icon-btn" type="button" aria-label="테마 전환">☀️</button>
@@ -789,12 +890,16 @@
       <button class="pt-rate" type="button" data-rate="1.25" aria-pressed="false">1.25x</button>
       <button class="pt-rate" type="button" data-rate="1.5" aria-pressed="false">1.5x</button>
     </div>
+    <div class="step-nav" id="step-nav">
+      <button id="v-prev" class="sn-btn sn-prev" type="button" aria-label="이전 카드"><span class="sn-arr">◀</span><span>이전</span></button>
+      <span class="sn-count num" id="sn-count">1 / 9</span>
+      <button id="v-next" class="sn-btn sn-next" type="button" aria-label="다음 카드"><span class="sn-next-label" id="v-next-label">다음</span><span class="sn-arr">→</span></button>
+    </div>
+    <div class="sn-hint" id="sn-hint">👆 옆으로 밀어서 넘기기 →</div>
     <div class="v-bottom">
-      <button id="v-prev" class="nav-btn" type="button" aria-label="이전 카드">‹</button>
       <button id="done-btn" class="done-btn" type="button" aria-pressed="false">✓ 읽기 완료</button>
       <button id="tts-btn" class="v-ico-btn" type="button" aria-label="읽어주기">🔊</button>
       <button id="memo-btn" class="v-ico-btn" type="button" aria-label="메모">📝</button>
-      <button id="v-next" class="nav-btn" type="button" aria-label="다음 카드">›</button>
     </div>
   </div>
 </div>
@@ -824,6 +929,33 @@
     <div class="sheet-actions">
       <button class="ghost-btn" id="memo-close" type="button">닫기</button>
       <button class="primary-btn" id="memo-save" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HIGHLIGHT ACTION BAR ============ -->
+<button id="hl-bar" class="hl-bar" type="button" hidden><span class="hl-bar-ico" aria-hidden="true">🖍️</span><span>하이라이트 · 메모</span></button>
+
+<!-- ============ HIGHLIGHT MEMO MODAL ============ -->
+<div id="hl-modal" class="sheet-modal" hidden>
+  <div class="sheet-backdrop" id="hl-backdrop"></div>
+  <div class="sheet hl-sheet">
+    <div class="sheet-grab"></div>
+    <h3 id="hl-modal-title">🖍️ 형광펜 · 메모</h3>
+    <div class="hl-quote-label">선택한 구절</div>
+    <div class="hl-quote" id="hl-quote"></div>
+    <div class="hl-colors" id="hl-colors" role="group" aria-label="형광펜 색">
+      <span class="hl-colors-label">색</span>
+      <button type="button" class="hl-color sw-yellow" data-color="yellow" aria-label="노랑" aria-pressed="true"></button>
+      <button type="button" class="hl-color sw-green" data-color="green" aria-label="초록" aria-pressed="false"></button>
+      <button type="button" class="hl-color sw-blue" data-color="blue" aria-label="파랑" aria-pressed="false"></button>
+      <button type="button" class="hl-color sw-pink" data-color="pink" aria-label="분홍" aria-pressed="false"></button>
+    </div>
+    <textarea id="hl-note-input" placeholder="이 구절에 남길 메모 (비워 두면 형광펜만 저장돼요)"></textarea>
+    <div class="sheet-actions">
+      <button class="ghost-btn hl-del-btn" id="hl-delete" type="button" hidden>삭제</button>
+      <button class="ghost-btn" id="hl-cancel" type="button">취소</button>
+      <button class="primary-btn" id="hl-save" type="button">하이라이트 저장</button>
     </div>
   </div>
 </div>
@@ -895,7 +1027,8 @@
     verChecking: false,
     toastTimer: null,
     tts: { active: false, paused: false, rate: 1, index: 0, chunks: [], utter: null },
-    zoom: { scale: 1, tx: 0, ty: 0, drag: null, pinch: null, lastTap: 0 }
+    zoom: { scale: 1, tx: 0, ty: 0, drag: null, pinch: null, lastTap: 0 },
+    hl: { pending: null, editing: null, color: 'yellow', barHoldUntil: 0, selTimer: null }
   };
 
   /* ============================================================
@@ -1146,8 +1279,8 @@
     updateFaceIdUI();
     var pk = {
       challenge: randomBytes(32),
-      rp: { id: location.hostname, name: '통독레시피' },
-      user: { id: randomBytes(16), name: 'dohyeob', displayName: '통독레시피 · 도협' },
+      rp: { id: location.hostname, name: '통성경' },
+      user: { id: randomBytes(16), name: 'dohyeob', displayName: '통성경 · 도협' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
       timeout: 60000, attestation: 'none'
@@ -1330,6 +1463,7 @@
     closeImgModal();
     $('memo-modal').hidden = true;
     $('fs-modal').hidden = true;
+    hideHlUi();
     closeViewer(true);
     state.authed = false;
     $('app-screen').hidden = true;
@@ -1351,6 +1485,7 @@
       state.progress = res[1] ? res[1].data : { schemaVersion: 1, completed: {}, memos: {} };
       if (!state.progress.completed || typeof state.progress.completed !== 'object') state.progress.completed = {};
       if (!state.progress.memos || typeof state.progress.memos !== 'object') state.progress.memos = {};
+      if (!state.progress.highlights || typeof state.progress.highlights !== 'object') state.progress.highlights = {};
       var latest = latestUploaded();
       if (!latest) return null;
       return ensureItem(latest.id).catch(function (e) { throw e; });
@@ -1385,6 +1520,18 @@
   function memoText(id) {
     var m = (state.progress && state.progress.memos) || {};
     return typeof m[id] === 'string' ? m[id] : '';
+  }
+  function highlightsMap() {
+    if (!state.progress) return {};
+    if (!state.progress.highlights || typeof state.progress.highlights !== 'object') state.progress.highlights = {};
+    return state.progress.highlights;
+  }
+  function recipeHighlights(id) {
+    var arr = highlightsMap()[id];
+    return Array.isArray(arr) ? arr : [];
+  }
+  function hlColorClass(c) {
+    return c === 'pink' ? 'hl-pink' : c === 'green' ? 'hl-green' : c === 'blue' ? 'hl-blue' : 'hl-yellow';
   }
 
   /* ============================================================
@@ -1521,6 +1668,7 @@
       state.step = 0;
       state.expanded = false;
       state.animDir = '';
+      hideHlUi();
       $('viewer').hidden = false;
       $('v-scroll').style.overflow = '';
       document.documentElement.style.overflow = 'hidden';
@@ -1537,6 +1685,7 @@
   function closeViewer(silent) {
     if (!state.viewerOpen && $('viewer').hidden) return;
     stopTtsAndClose();
+    hideHlUi();
     state.viewerOpen = false;
     $('viewer').hidden = true;
     document.documentElement.style.overflow = '';
@@ -1595,13 +1744,23 @@
         html += renderCard(d, i, total);
       });
     } else {
-      html = renderCard(defs[state.step], state.step, total);
+      var nextDef = state.step < total - 1 ? defs[state.step + 1] : null;
+      html += '<div class="step-stage' + (nextDef ? ' has-peek' : '') + '">';
+      html += renderCard(defs[state.step], state.step, total);
+      if (nextDef) {
+        var peekTitle = stepTitle(it, nextDef, state.step + 1);
+        html += '<button class="peek-next" id="peek-next" type="button" data-peek-next="' + (state.step + 1) + '" aria-label="다음 카드: ' + esc(peekTitle) + '">' +
+          '<span class="peek-txt">다음</span><span class="peek-arrow" aria-hidden="true">›</span></button>';
+      }
+      html += '</div>';
     }
     $('v-content').innerHTML = html;
-
-    // nav buttons
-    $('v-prev').disabled = state.expanded || state.step <= 0;
-    $('v-next').disabled = state.expanded || state.step >= total - 1;
+    qsa('#v-content .step-card').forEach(function (c, i) {
+      c.setAttribute('data-card-idx', String(state.expanded ? i : state.step));
+    });
+    assignHlAnchors();
+    applyHighlights();
+    updateStepNav(defs, total);
 
     // scroll + animation
     var sc = $('v-scroll');
@@ -1614,6 +1773,50 @@
     }
     updateDoneBtn();
     updateMemoDot();
+  }
+  function circledNo(n) {
+    var arr = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
+    return arr[n - 1] || ((n || '') + '.');
+  }
+  function stepTitle(it, def, idx) {
+    if (!def) return '';
+    switch (def.kind) {
+      case 'cover': return '한눈 핵심';
+      case 'story': return '2분 줄거리';
+      case 'points': return '핵심 포인트';
+      case 'diagrams': return '도식 한눈에';
+      case 'crossSummary': return '십자가 레시피';
+      case 'overview': return '시작과 끝 도식';
+      case 'section':
+        var s = it && it.sections && it.sections[def.idx];
+        return s ? ('해설 ' + s.no + ' · ' + s.title) : '해설';
+      case 'cross': return '십자가 레시피';
+      default: return '';
+    }
+  }
+  function updateStepNav(defs, total) {
+    var it = state.current;
+    var nav = $('step-nav'), hint = $('sn-hint');
+    if (!nav || !hint) return;
+    var show = !state.expanded;
+    nav.hidden = !show;
+    hint.hidden = !show;
+    if (!show) return;
+    var nextIdx = state.step + 1;
+    var hasNext = nextIdx < total;
+    var hasPrev = state.step > 0;
+    $('sn-count').textContent = (state.step + 1) + ' / ' + total;
+    var nextBtn = $('v-next');
+    nextBtn.disabled = !hasNext;
+    nextBtn.classList.toggle('is-last', !hasNext);
+    var nextLabel = hasNext ? ('다음: ' + circledNo(nextIdx + 1) + ' ' + stepTitle(it, defs[nextIdx], nextIdx)) : '마지막 카드';
+    $('v-next-label').textContent = nextLabel;
+    nextBtn.setAttribute('aria-label', hasNext ? ('다음 카드: ' + stepTitle(it, defs[nextIdx], nextIdx)) : '마지막 카드');
+    var prevBtn = $('v-prev');
+    prevBtn.disabled = !hasPrev;
+    prevBtn.setAttribute('aria-label', hasPrev ? ('이전 카드: ' + stepTitle(it, defs[state.step - 1], state.step - 1)) : '이전 카드');
+    hint.textContent = hasNext ? '👆 옆으로 밀어서 넘기기 →' : '← 밀거나 이전으로 돌아가기';
+    hint.classList.toggle('last', !hasNext);
   }
   function goStep(next, dir) {
     if (state.expanded) return;
@@ -1698,7 +1901,7 @@
     h += '<div class="cover-badges"><span class="pill gold">📖 ' + esc(it.scripture) + '</span><span class="pill">p' + esc(it.pages) + '</span><span class="pill">' + esc(it.era) + '</span></div>';
     h += '<div class="cover-oneliner"><span class="q">“</span><span data-tts>' + esc(it.oneLiner) + '</span></div>';
     h += baGridHtml(it);
-    if (it.keyVerse) h += '<div class="cover-keyverse" data-tts><b>' + esc(it.keyVerse.ref) + '</b>' + esc(it.keyVerse.text) + '</div>';
+    if (it.keyVerse) h += '<div class="cover-keyverse" data-tts><b>' + esc(it.keyVerse.ref) + '</b><span class="ckv-txt">' + esc(it.keyVerse.text) + '</span></div>';
     if (it.days && it.days.length) {
       h += '<div class="cover-days">';
       it.days.forEach(function (d) { h += '<span class="cover-day"><b>' + d.d + '일</b>' + esc(d.text) + '</span>'; });
@@ -1725,7 +1928,7 @@
     h += '<div class="sec-head"><div class="sec-head-main"><div class="sec-kicker">⚡ 핵심 요약</div><h2 class="sec-title">꼭 잡을 ' + pts.length + '가지</h2></div></div>';
     pts.forEach(function (p, i) {
       h += '<div class="point-card" data-tts><div class="point-badge" aria-hidden="true">' + esc(p.icon || '✦') + '</div>' +
-        '<div class="point-main"><div class="point-title"><span class="pn">' + pad2(p.no || i + 1) + '</span>' + esc(p.title) + '</div><div class="point-text">' + esc(p.text) + '</div></div></div>';
+        '<div class="point-main"><div class="point-title"><span class="pn">' + pad2(p.no || i + 1) + '</span><span class="pt-txt">' + esc(p.title) + '</span></div><div class="point-text">' + esc(p.text) + '</div></div></div>';
     });
     h += '</div>';
     return h;
@@ -1934,6 +2137,291 @@
         saveBtn.disabled = false;
         showToast('메모를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
       });
+  }
+
+  /* ============================================================
+     형광펜 하이라이트 · 인라인 메모
+     - 본문 문단을 드래그 선택 → 플로팅 [🖍️ 하이라이트 · 메모] → 메모 저장
+     - Firestore progress.highlights[recipeId] = [{ id, mode, cardIdx, pIdx, start, end, quote, note, color, createdAt }]
+     - 형광펜 글자를 탭하면 메모 팝업(수정 / 삭제)
+     ============================================================ */
+  var HL_SELECTOR = '.para, .ckv-txt, .cover-oneliner [data-tts], .keyline [data-tts], .story-k, .story-text, .pt-txt, .point-text, .csum-head, .csum-text, .flow-v, .stage-sum, .cross-title, .cross-note, .cross-item h4';
+
+  function assignHlAnchors() {
+    qsa('#v-content .step-card').forEach(function (card) {
+      qsa(HL_SELECTOR, card).forEach(function (el, i) {
+        el.setAttribute('data-hl-p', String(i));
+      });
+    });
+  }
+  function applyHighlights() {
+    var it = state.current;
+    if (!it) return;
+    var all = recipeHighlights(it.id);
+    if (!all.length) return;
+    var list = all.filter(function (h) { return h && h.mode === state.mode; });
+    if (!list.length) return;
+    var content = $('v-content');
+    list.forEach(function (h) {
+      var card = content.querySelector('.step-card[data-card-idx="' + Number(h.cardIdx) + '"]');
+      if (!card) return;
+      var el = card.querySelector('[data-hl-p="' + Number(h.pIdx) + '"]');
+      if (!el || el.children.length) return;
+      var text = el.textContent || '';
+      var start = Number(h.start), end = Number(h.end);
+      if (!(start >= 0 && end > start && end <= text.length)) return;
+      if (text.slice(start, end) !== h.quote) {
+        var found = text.indexOf(h.quote);
+        if (found < 0) return;
+        start = found;
+        end = found + h.quote.length;
+      }
+      if (!el._hlRanges) el._hlRanges = [];
+      el._hlRanges.push({ start: start, end: end, h: h });
+    });
+    qsa('#v-content [data-hl-p]').forEach(function (el) {
+      var ranges = el._hlRanges;
+      if (!ranges || !ranges.length) return;
+      delete el._hlRanges;
+      ranges.sort(function (a, b) { return a.start - b.start; });
+      var text = el.textContent || '';
+      var out = '', pos = 0;
+      ranges.forEach(function (r) {
+        if (r.start < pos) return;
+        out += esc(text.slice(pos, r.start));
+        out += '<mark class="hl ' + hlColorClass(r.h.color) + (r.h.note ? ' has-note' : '') + '" data-hl-id="' + esc(r.h.id) + '">' + esc(text.slice(r.start, r.end)) + '</mark>';
+        pos = r.end;
+      });
+      out += esc(text.slice(pos));
+      el.innerHTML = out;
+    });
+  }
+  function findHighlight(id) {
+    var arr = recipeHighlights(state.current.id);
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function hlElFromNode(node) {
+    var el = node && node.nodeType === 3 ? node.parentElement : node;
+    if (!el || !el.closest) return null;
+    return el.closest('#v-content [data-hl-p]');
+  }
+  function textOffsetIn(el, node, offset) {
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(el);
+      r.setEnd(node, offset);
+      return r.toString().length;
+    } catch (e) { return 0; }
+  }
+  function readHlSelection() {
+    if (!state.viewerOpen) return null;
+    var sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+    var range = sel.getRangeAt(0);
+    var content = $('v-content');
+    if (!content.contains(range.commonAncestorContainer)) return null;
+    var startEl = hlElFromNode(range.startContainer), endEl = hlElFromNode(range.endContainer);
+    if (!startEl || !endEl) return null;
+    if (startEl !== endEl) return { multi: true };
+    var text = startEl.textContent || '';
+    var a = textOffsetIn(startEl, range.startContainer, range.startOffset);
+    var b = textOffsetIn(startEl, range.endContainer, range.endOffset);
+    if (b < a) { var t = a; a = b; b = t; }
+    var quote = text.slice(a, b);
+    var lead = quote.length - quote.replace(/^\s+/, '').length;
+    var trail = quote.length - quote.replace(/\s+$/, '').length;
+    a += lead; b -= trail;
+    quote = text.slice(a, b);
+    if (!quote.trim()) return null;
+    var card = startEl.closest('.step-card');
+    if (!card) return null;
+    return {
+      mode: state.mode, cardIdx: Number(card.getAttribute('data-card-idx')), pIdx: Number(startEl.getAttribute('data-hl-p')),
+      start: a, end: b, quote: quote, rect: range.getBoundingClientRect()
+    };
+  }
+  function hideHlBar() {
+    var bar = $('hl-bar');
+    if (bar) bar.hidden = true;
+    state.hl.pending = null;
+  }
+  function evalHlSelection() {
+    if (!state.viewerOpen) return;
+    if (!$('hl-modal').hidden) return;
+    var info = readHlSelection();
+    if (!info || info.multi) {
+      if (Date.now() < state.hl.barHoldUntil) return;
+      hideHlBar();
+      return;
+    }
+    if (info.quote.length > 400) {
+      showToast('한 번에 400자까지 하이라이트할 수 있어요');
+      hideHlBar();
+      return;
+    }
+    if (state.current) {
+      var overlap = recipeHighlights(state.current.id).filter(function (h) {
+        return h && h.mode === info.mode && Number(h.cardIdx) === info.cardIdx && Number(h.pIdx) === info.pIdx && info.start < Number(h.end) && info.end > Number(h.start);
+      })[0];
+      if (overlap) {
+        if (Date.now() < state.hl.barHoldUntil) return;
+        hideHlBar();
+        return;
+      }
+    }
+    state.hl.pending = { mode: info.mode, cardIdx: info.cardIdx, pIdx: info.pIdx, start: info.start, end: info.end, quote: info.quote };
+    var bar = $('hl-bar');
+    bar.hidden = false;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var bw = bar.offsetWidth || 186, bh = bar.offsetHeight || 44;
+    var r = info.rect;
+    var x = clamp(r.left + r.width / 2 - bw / 2, 8, Math.max(8, vw - bw - 8));
+    var y = r.bottom + 12;
+    if (y + bh > vh - 210) y = Math.max(74, r.top - bh - 12);
+    bar.style.left = Math.round(x) + 'px';
+    bar.style.top = Math.round(y) + 'px';
+  }
+  function scheduleEvalHlSelection(delay) {
+    if (state.hl.selTimer) clearTimeout(state.hl.selTimer);
+    state.hl.selTimer = setTimeout(function () {
+      state.hl.selTimer = null;
+      if (Date.now() < state.hl.barHoldUntil) return;
+      evalHlSelection();
+    }, delay == null ? 140 : delay);
+  }
+  function updateHlColorUI() {
+    qsa('#hl-colors .hl-color').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-color') === state.hl.color ? 'true' : 'false');
+    });
+  }
+  function openHlNewModal(p) {
+    state.hl.editing = { type: 'new', pending: p };
+    state.hl.color = 'yellow';
+    $('hl-modal-title').textContent = '🖍️ 형광펜 · 메모';
+    $('hl-quote').textContent = p.quote;
+    $('hl-note-input').value = '';
+    $('hl-delete').hidden = true;
+    resetHlDeleteBtn();
+    $('hl-cancel').textContent = '취소';
+    $('hl-save').textContent = '하이라이트 저장';
+    $('hl-save').disabled = false;
+    updateHlColorUI();
+    hideHlBar();
+    $('hl-modal').hidden = false;
+    try { window.getSelection().removeAllRanges(); } catch (e) {}
+  }
+  function openHlEditModal(h) {
+    state.hl.editing = { type: 'edit', id: h.id };
+    state.hl.color = h.color || 'yellow';
+    $('hl-modal-title').textContent = '📝 하이라이트 메모';
+    $('hl-quote').textContent = h.quote;
+    $('hl-note-input').value = h.note || '';
+    $('hl-delete').hidden = false;
+    resetHlDeleteBtn();
+    $('hl-cancel').textContent = '닫기';
+    $('hl-save').textContent = '수정 저장';
+    $('hl-save').disabled = false;
+    updateHlColorUI();
+    $('hl-modal').hidden = false;
+  }
+  function closeHlModal() {
+    var m = $('hl-modal');
+    if (m) m.hidden = true;
+    state.hl.editing = null;
+    resetHlDeleteBtn();
+  }
+  var hlDelArmed = false, hlDelTimer = null;
+  function resetHlDeleteBtn() {
+    hlDelArmed = false;
+    if (hlDelTimer) { clearTimeout(hlDelTimer); hlDelTimer = null; }
+    var b = $('hl-delete');
+    if (b) { b.textContent = '삭제'; b.classList.remove('armed'); }
+  }
+  function rerenderKeepScroll() {
+    var sc = $('v-scroll');
+    var top = sc ? sc.scrollTop : 0;
+    renderViewer(false);
+    if (sc) sc.scrollTop = top;
+  }
+  function commitHighlights(recipeArr) {
+    var map = {};
+    var cur = highlightsMap();
+    Object.keys(cur).forEach(function (k) { map[k] = cur[k]; });
+    if (recipeArr && recipeArr.length) map[state.current.id] = recipeArr;
+    else delete map[state.current.id];
+    var nowIso = todayIso();
+    return fsCommit(DOC_PROGRESS, { highlights: map, updatedAt: nowIso }, ['highlights', 'updatedAt'])
+      .then(function () {
+        state.progress.highlights = map;
+        state.progress.updatedAt = nowIso;
+      });
+  }
+  function saveHighlight() {
+    var it = state.current, ed = state.hl.editing;
+    if (!it || !ed) return;
+    var note = ($('hl-note-input').value || '').trim();
+    var color = state.hl.color || 'yellow';
+    var arr = JSON.parse(JSON.stringify(recipeHighlights(it.id)));
+    var btn = $('hl-save');
+    btn.disabled = true;
+    var msg;
+    if (ed.type === 'new') {
+      var p = ed.pending;
+      if (!p) { btn.disabled = false; return; }
+      arr.push({
+        id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        mode: p.mode, cardIdx: p.cardIdx, pIdx: p.pIdx, start: p.start, end: p.end, quote: p.quote,
+        note: note, color: color, createdAt: todayIso()
+      });
+      msg = note ? '형광펜과 메모를 저장했어요' : '형광펜을 칠했어요';
+    } else {
+      var target = null;
+      for (var i = 0; i < arr.length; i++) if (arr[i].id === ed.id) target = arr[i];
+      if (!target) { btn.disabled = false; closeHlModal(); return; }
+      target.note = note;
+      target.color = color;
+      target.updatedAt = todayIso();
+      msg = note ? '메모를 수정했어요' : '형광펜만 남겼어요';
+    }
+    commitHighlights(arr).then(function () {
+      btn.disabled = false;
+      closeHlModal();
+      rerenderKeepScroll();
+      showToast(msg);
+    }).catch(function () {
+      btn.disabled = false;
+      showToast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    });
+  }
+  function onHlDeleteClick() {
+    if (!hlDelArmed) {
+      hlDelArmed = true;
+      var b = $('hl-delete');
+      b.textContent = '또 누르면 삭제';
+      b.classList.add('armed');
+      hlDelTimer = setTimeout(resetHlDeleteBtn, 2600);
+      return;
+    }
+    resetHlDeleteBtn();
+    var ed = state.hl.editing, it = state.current;
+    if (!ed || ed.type !== 'edit' || !it) return;
+    var arr = JSON.parse(JSON.stringify(recipeHighlights(it.id))).filter(function (h) { return h.id !== ed.id; });
+    var btn = $('hl-delete');
+    btn.disabled = true;
+    commitHighlights(arr).then(function () {
+      btn.disabled = false;
+      closeHlModal();
+      rerenderKeepScroll();
+      showToast('하이라이트를 삭제했어요');
+    }).catch(function () {
+      btn.disabled = false;
+      showToast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    });
+  }
+  function hideHlUi() {
+    hideHlBar();
+    closeHlModal();
   }
 
   /* ============================================================
@@ -2337,10 +2825,51 @@
       });
     });
 
-    // 도식 확대 (이벤트 위임)
+    // 본문 클릭 (형광펜 메모 / 다음 카드 피크 / 도식 확대)
     $('v-content').addEventListener('click', function (e) {
+      var mark = e.target.closest ? e.target.closest('mark.hl[data-hl-id]') : null;
+      if (mark) {
+        var sel = window.getSelection ? window.getSelection() : null;
+        if (sel && !sel.isCollapsed) return;
+        var h = findHighlight(mark.getAttribute('data-hl-id'));
+        if (h) openHlEditModal(h);
+        return;
+      }
+      var peek = e.target.closest ? e.target.closest('[data-peek-next]') : null;
+      if (peek) { goStep(state.step + 1, 'next'); return; }
       var t = e.target.closest ? e.target.closest('[data-zoom]') : null;
       if (t) openImgModal(t.getAttribute('data-zoom'));
+    });
+
+    // 형광펜 플로팅 바 · 메모 모달
+    var hlBar = $('hl-bar');
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) {
+      hlBar.addEventListener(ev, function () { state.hl.barHoldUntil = Date.now() + 900; }, { passive: true });
+    });
+    hlBar.addEventListener('click', function () {
+      var p = state.hl.pending;
+      if (!p || !state.current) return;
+      state.hl.barHoldUntil = 0;
+      openHlNewModal(p);
+    });
+    document.addEventListener('selectionchange', function () {
+      if (!state.viewerOpen) return;
+      scheduleEvalHlSelection(140);
+    });
+    document.addEventListener('mouseup', function (e) {
+      if (!state.viewerOpen) return;
+      if (e.target && e.target.closest && e.target.closest('#hl-bar')) return;
+      scheduleEvalHlSelection(30);
+    });
+    $('hl-backdrop').addEventListener('click', closeHlModal);
+    $('hl-cancel').addEventListener('click', closeHlModal);
+    $('hl-save').addEventListener('click', saveHighlight);
+    $('hl-delete').addEventListener('click', onHlDeleteClick);
+    qsa('#hl-colors .hl-color').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.hl.color = b.getAttribute('data-color') || 'yellow';
+        updateHlColorUI();
+      });
     });
 
     // 스와이프로 카드 넘기기
@@ -2351,12 +2880,15 @@
       sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
     }, { passive: true });
     sc.addEventListener('touchend', function (e) {
+      scheduleEvalHlSelection(240);
       if (!sw || state.expanded) { sw = null; return; }
       var tt = e.changedTouches && e.changedTouches[0];
       if (!tt) { sw = null; return; }
       var dx = tt.clientX - sw.x, dy = tt.clientY - sw.y;
       var dt = Date.now() - sw.t;
       sw = null;
+      var sel = window.getSelection ? window.getSelection() : null;
+      if (sel && !sel.isCollapsed) return;
       if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 700) {
         if (dx < 0) goStep(state.step + 1, 'next');
         else goStep(state.step - 1, 'prev');
@@ -2367,11 +2899,13 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!$('img-modal').hidden) { closeImgModal(); return; }
+        if (!$('hl-modal').hidden) { closeHlModal(); return; }
         if (!$('memo-modal').hidden) { $('memo-modal').hidden = true; return; }
         if (!$('fs-modal').hidden) { $('fs-modal').hidden = true; return; }
         if (state.viewerOpen) { closeViewer(); return; }
       }
       if (!state.viewerOpen) return;
+      if (!$('hl-modal').hidden) return;
       if (e.key === 'ArrowRight') goStep(state.step + 1, 'next');
       if (e.key === 'ArrowLeft') goStep(state.step - 1, 'prev');
     });
