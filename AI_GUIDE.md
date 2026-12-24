@@ -3,7 +3,7 @@
 > 앞으로 이 앱을 고치거나 다음 레시피(r02~r52)를 추가하는 AI/개발자를 위한 안내.
 
 ## 0. 절대 규칙
-1. **책 본문·크롭 이미지는 이 저장소에 절대 커밋하지 않는다.** 공개 저장소에는 앱 껍데기 코드(index.html·아이콘·manifest·scripts)만 둔다. 콘텐츠는 Firestore `fitness-log-bf1c3`에만.
+1. **책 본문·크롭 이미지·낭독 오디오(MP3)는 이 저장소에 절대 커밋하지 않는다.** 공개 저장소에는 앱 껍데기 코드(index.html·아이콘·manifest·scripts)만 둔다. 콘텐츠는 Firestore `fitness-log-bf1c3`에만. (2026-12-25 공개 `audio/` 제거·히스토리 정리 — 오디오도 `bible_recipe_audio` 컬렉션에서만 읽는다.)
 2. 잠금 구조 유지: 인증 통과 전에는 Firestore 요청 0건. PIN 해시(salt+sha256)만 코드에, `0523` 평문 금지.
 3. 배포 후 `index.html`의 `<meta name="app-version" content="YYYYMMDD-HHMM">`을 반드시 올린다. 자동 최신화가 이 값을 비교해 `?v=<ver>`로 리로드한다.
 4. `gh-pages` 브랜치가 실제 Pages 소스다. `main`과 `gh-pages`를 함께 푸시한다.
@@ -33,6 +33,7 @@
       "color": "yellow"|"green"|"blue"|"pink", "createdAt": "ISO", "updatedAt": "ISO(선택)" } ] },
   "updatedAt": "ISO" }
 ```
+- **프로필 분리**: 도협(기본, `?user=` 없음)은 `bible_recipe_meta/progress`, 아내는 `bible_recipe_meta/progress_wife`를 쓴다. 잠금 화면 토글(`도협 | 아내`)이나 홈 상단 프로필 배지로 전환하며, `?user=wife`로 열면 아내 프로필로 고정(localStorage `bible_recipe_user_v1`에도 저장, 기본값 도협). 잠금 전 전환은 Firestore 요청 0건이고, 앱 안 전환은 `progress_wife`/`progress`를 다시 읽어 화면만 갈아끼운다. PIN은 공용 0523 해시 하나, Face ID 저장 키는 프로필별(`bible_recipe_webauthn_v1` / `bible_recipe_webauthn_v1_wife`)이다.
 앱은 `:commit` + updateMask(`completed`/`memos`/`highlights`/`updatedAt`)로 최상위 맵을 통째로 쓴다.
 - `highlights[recipeId][]`의 `mode`+`cardIdx`(그 모드의 스텝 인덱스)+`pIdx`(카드 안 형광펜 가능 문단 순번)가 앵커, `start`/`end`는 그 문단 `textContent` 안의 문자 오프셋, `quote`가 원문과 다르면 `indexOf(quote)`로 재탐색하고 없으면 조용히 건너뛴다.
 - 형광펜 가능 문단 = `HL_SELECTOR`(`.para`, `.ckv-txt`, `.cover-oneliner [data-tts]`, `.keyline [data-tts]`, `.story-k`, `.story-text`, `.pt-txt`, `.point-text`, `.csum-head`, `.csum-text`, `.flow-v`, `.stage-sum`, `.cross-title`, `.cross-note`, `.cross-item h4`). 새 카드 종류를 추가하면 렌더 시 `[data-hl-p]` 앵커가 자동 부여된다.
@@ -57,17 +58,25 @@
 - `images[].data`는 **WebP data URL** (가로 최대 960px, 품질 80, 장당 ~40~80KB). 로고 등 작은 그림 예외.
 - 문서 전체 1MB 미만 확인(`recipe_quick.py upload`가 검사).
 
+### `bible_recipe_audio/{key}_meta`, `{key}_0..{count-1}`
+```
+{key}_meta      : { key, count, mime: "audio/mpeg", totalBytes, chunkChars: 650000, b64Chars, sha256, source, updatedAt }
+{key}_{i}       : { key, idx, data: "<base64 문자열 650,000자 이하 청크>", chars }
+```
+- 낭독 MP3는 base64 인코딩 후 650,000자(4의 배수 → 각 청크가 독립적으로 유효한 base64) 단위로 쪼개 저장한다. `index.html` `AUDIO_TRACKS[id].summaryKey/fullKey`가 `key`를 가리키고, 🔈를 누르면(PIN/Face ID 잠금 해제 후에만 도달) `{key}_meta` → `{key}_0..N` 병렬 GET → base64 → `Uint8Array` → `Blob('audio/mpeg')` → `URL.createObjectURL`로 `<audio>`에 연결한다(세션 내 Blob URL 캐시, 로딩 중 오디오 바에 `불러오는 중...`, 실패/문서 없음 → speechSynthesis ko-KR 폴백).
+
 ## 3. 새 레시피 추가 절차
 1. 원본 PDF(`downloads/성경통독레시피_원본/성경통독레시피_1_통트랙1-4_p1-335.pdf`, p1~335 유효본)에서 해당 페이지를 PyMuPDF로 렌더 → `read_file`로 **직접 눈으로 판독**(PDF OCR 레이어는 깨져 있어 사용 불가).
 2. 요약(2분 컷 5줄 + 핵심 포인트 3~5 + 십자가 요약)과 전체 본문(모든 소제목·본문·사이드바 용어·여백 필기)을 위 스키마로 작성.
 3. 도식·삽화는 크롭 → PIL로 WebP(q80, ≤960px).
 4. `python3 scripts/recipe_quick.py new <no> --out rNN.json` → 채우기 → `upload rNN.json`.
 5. 앱 `index.html`의 `app-version`을 올려 커밋, `main`·`gh-pages` 푸시.
-   - 낭독 오디오를 붙이는 레시피는 `index.html`의 `AUDIO_TRACKS[레시피id]`에 `{ summary: 'audio/rNN-summary.mp3', full: 'audio/rNN-full.mp3', chapters: { summary: [...], full: [...] } }` 형식으로 올린다. `chapters`는 `stepDefs()` 카드 순서대로 **그 카드 낭독이 시작하는 초(초 단위 숫자 배열, 첫 값은 0)**이며, 요약은 5장(한눈 핵심·2분 줄거리·핵심 포인트·도식 한눈에·십자가), 전체는 9장(overview·해설 1~7·십자가) 순이다. 낭독이 없는 카드(예: 요약의 도식)는 다음 낭독 카드의 시작 초를 쓴다. 앞으로 추가되는 레시피도 이 `chapters` 타임스탬프 매핑 규격을 따른다.
+   - 낭독 오디오를 붙이는 레시피는 MP3를 (저장소에 커밋하지 말고) Firestore `bible_recipe_audio`에 `rNN_summary`/`rNN_full` 키로 base64 청크 업로드한 뒤, `index.html`의 `AUDIO_TRACKS[레시피id]`에 `{ summaryKey: 'rNN_summary', fullKey: 'rNN_full', chapters: { summary: [...], full: [...] } }` 형식으로 올린다. `chapters`는 `stepDefs()` 카드 순서대로 **그 카드 낭독이 시작하는 초(초 단위 숫자 배열, 첫 값은 0)**이며, 요약은 5장(한눈 핵심·2분 줄거리·핵심 포인트·도식 한눈에·십자가), 전체는 9장(overview·해설 1~7·십자가) 순이다. 낭독이 없는 카드(예: 요약의 도식)는 다음 낭독 카드의 시작 초를 쓴다. 앞으로 추가되는 레시피도 이 `chapters` 타임스탬프 매핑 규격을 따른다.
 6. Playwright 390×844로 PIN→진입→요약/전체 전환→이미지 로드→완료 체크→목차 52개→다크/라이트 넘침 0→콘솔 0 확인.
 
 ## 4. 앱 내부 구조 빠른 지도
-- 잠금: `hashPin`(salt `bible-recipe-v1`) ↔ `PIN_HASH`, 5회 실패 30초 잠금, Face ID(WebAuthn, `localStorage bible_recipe_webauthn_v1`).
+- 잠금: `hashPin`(salt `bible-recipe-v1`) ↔ `PIN_HASH`, 5회 실패 30초 잠금, Face ID(WebAuthn, `localStorage bible_recipe_webauthn_v1` / `_wife`).
+- 프로필: `state.user`(`dohyeob`|`wife`) ← `readUserPref()`(`?user=wife` 우선) · `progressDocPath()` · `switchProfile()` · `updateProfileUI()` · 홈 상단 `#profile-chip`, 잠금 화면 `#lock-user`.
 - 데이터: `loadData()` → catalog+progress → `ensureItem(id)` → `state.items[id]`.
 - 오늘/목차: `renderToday()`, `renderToc()`.
 - 뷰어: `stepDefs()` (summary 5장 / full 9장) → `renderCard()` 종류 cover·story·points·diagrams·crossSummary·overview·section·cross. 스와이프는 `#v-scroll` touch 이벤트, 키보드 ←/→(선택 중·모달 열림 시 제외).

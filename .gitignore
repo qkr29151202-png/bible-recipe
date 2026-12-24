@@ -5,3 +5,6 @@ tests/test_output.txt
 seed*.json
 *.webp
 !icon*.png
+
+# 낭독 오디오(MP3)는 Firestore bible_recipe_audio 에만 둔다 — 저장소 커밋 금지
+audio/

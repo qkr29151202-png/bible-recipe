@@ -5,11 +5,12 @@
 - **라이브**: https://qkr29151202-png.github.io/bible-recipe/
 - **홈 화면 추가**: iPhone Safari → 공유 → 홈 화면에 추가 (PWA, 전체화면)
 - **잠금**: PIN 4자리(`0523`) + Face ID(WebAuthn). 인증 전 Firestore 요청 0건.
+- **프로필**: 도협(기본, `bible_recipe_meta/progress`) / 아내(`?user=wife`, `bible_recipe_meta/progress_wife`). 잠금 화면 `도협 | 아내` 토글 또는 홈 상단 배지로 전환. 아내 전용 URL: https://qkr29151202-png.github.io/bible-recipe/?user=wife
 
 ## 보안·아키텍처 원칙
 
 - 이 저장소(public)에는 **껍데기 앱 코드만** 올립니다: `index.html`, 아이콘, `manifest.json`, CLI.
-- 책 본문 텍스트와 크롭한 도식·삽화 이미지는 **절대 이 저장소에 커밋하지 않습니다**. 모두 기존 Firebase 프로젝트 `fitness-log-bf1c3`의 Firestore에만 저장합니다.
+- 책 본문 텍스트·크롭한 도식·삽화 이미지·낭독 오디오(MP3)는 **절대 이 저장소에 커밋하지 않습니다**. 모두 기존 Firebase 프로젝트 `fitness-log-bf1c3`의 Firestore에만 저장합니다.
 - PIN은 평문 없이 salt+SHA-256 해시만 앱 코드에 두고, 통과 전에는 Firestore를 전혀 호출하지 않습니다.
 - `<meta name="app-version">` + `?v=<version>` 캐시 우회 자동 최신화(로드·포그라운드 복귀·30초 쿨다운).
 
@@ -19,6 +20,9 @@
 |---|---|
 | `bible_recipe_meta/catalog` | 7개 통트랙 · 52개 레시피 목록 (`no, id, title, scripture, startPage, pages, uploaded, hook`) |
 | `bible_recipe_meta/progress` | `completed: { r01: {done:true, at} }`, `memos: { r01: "…" }`, `highlights: { r01: [{id, mode, cardIdx, pIdx, start, end, quote, note, color, createdAt}] }`, `updatedAt` |
+| `bible_recipe_meta/progress_wife` | 아내 프로필(`?user=wife`) 전용 진도·메모·형광펜. 구조는 `progress`와 동일(도협 기록과 완전 분리) |
+| `bible_recipe_audio/r01_summary_meta`, `r01_summary_0..4` | 01 요약 낭독 MP3(2.13MB) base64 650KB 청크 5개 + meta(`count, mime, totalBytes, sha256`). 🔈 재생 시에만 병렬 GET → Blob URL |
+| `bible_recipe_audio/r01_full_meta`, `r01_full_0..19` | 01 전체 낭독 MP3(9.72MB) base64 650KB 청크 20개 + meta |
 | `bible_recipe_items/r01` | 레시피 1(원역사 · 창 1~11 · p32~39): `summary`, `overview`, `sections[1..7]`, `cross.stages[To/The/From]`, `images[]`(WebP data URL + 캡션·설명) |
 
 - 1문서 1MB 제한 → 현재 r01은 본문 포함 약 364KB. 이미지는 WebP·가로 최대 960px·품질 80·장당 ~40~80KB.
