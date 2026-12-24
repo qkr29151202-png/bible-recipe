@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통독레시피">
 <meta name="theme-color" content="#0C0C0E">
-<meta name="app-version" content="20261224-2330">
+<meta name="app-version" content="20261224-2345">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#F5F1E8'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=book1">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=book1">
@@ -715,18 +715,14 @@
       <div class="hero-ribbon">오늘의 레시피</div>
       <div class="hero-head">
         <div>
-          <div class="hero-kicker" id="hero-kicker">1과 · 통트랙 1 모세5경</div>
-          <h2 class="hero-title" id="hero-title">원역사</h2>
+          <div class="hero-kicker" id="hero-kicker">통독레시피</div>
+          <h2 class="hero-title" id="hero-title">불러오는 중…</h2>
           <div class="hero-badges" id="hero-badges"></div>
         </div>
-        <div class="hero-num" id="hero-num">01</div>
+        <div class="hero-num" id="hero-num"></div>
       </div>
       <div class="hero-oneliner"><span class="q">“</span><span id="hero-oneliner">불러오는 중…</span></div>
-      <div class="ba-grid" id="hero-ba">
-        <div class="ba-card from"><div class="ba-tag">처음 Before</div><div class="ba-title">보시기에 좋았더라</div><div class="ba-text">하나님이 형상대로 사람을 지으시고 복 주시며 기뻐하신 에덴의 세상</div></div>
-        <div class="ba-arrow">→</div>
-        <div class="ba-card to"><div class="ba-tag">그 후 After</div><div class="ba-title">한탄과 흩어짐</div><div class="ba-text">불순종과 살인, 홍수 심판, 바벨탑에서 언어가 흩어진 세상</div></div>
-      </div>
+      <div class="ba-grid" id="hero-ba"></div>
       <button class="hero-cta" id="hero-open" type="button"><span>📖 바로 읽기</span><span class="arrow">→</span></button>
       <div class="hero-meta" id="hero-meta"></div>
     </div>
@@ -761,8 +757,8 @@
     <div class="v-row1">
       <button id="v-back" class="v-back" type="button" aria-label="뒤로">←</button>
       <div class="v-title-wrap">
-        <div class="v-title" id="v-title">01 · 원역사</div>
-        <div class="v-sub" id="v-sub">창세기 1~11장 · p32~39</div>
+        <div class="v-title" id="v-title">통독레시피</div>
+        <div class="v-sub" id="v-sub"></div>
       </div>
       <button id="v-theme-btn" class="icon-btn" type="button" aria-label="테마 전환">☀️</button>
     </div>
@@ -823,7 +819,7 @@
   <div class="sheet-backdrop" id="memo-backdrop"></div>
   <div class="sheet">
     <div class="sheet-grab"></div>
-    <h3 id="memo-title">📝 원역사 메모</h3>
+    <h3 id="memo-title">📝 메모</h3>
     <textarea id="memo-input" placeholder="이 레시피를 읽고 남길 메모…"></textarea>
     <div class="sheet-actions">
       <button class="ghost-btn" id="memo-close" type="button">닫기</button>
