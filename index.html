@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-0820">
+<meta name="app-version" content="20261225-0840">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1277,6 +1277,68 @@
   .d-loading { padding: 48px 2px; text-align: center; font-size: 12.5px; color: var(--faint); }
   .d-error { padding: 32px 2px; font-size: 13px; color: var(--quiet); line-height: 1.7; }
   .d-error button { margin-top: 12px; height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; font-size: 12px; font-weight: 600; color: var(--text); }
+
+  /* ============================================================
+     네이티브 세로 스텝 카드 — sections[].flows (스캔 도식 대체, 1px 화이트/스페이스 그레이)
+     ============================================================ */
+  .n-flow-wrap { margin: 18px 0 22px; }
+  .n-flow-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: -.01em; color: var(--quiet); }
+  .n-flow-kicker { flex: 0 0 auto; padding: 2px 6px; border: 1px solid var(--line-strong); border-radius: 3px; font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 0; }
+  .n-flow-list { list-style: none; margin: 0; padding: 0; }
+  .n-flow-step { display: grid; grid-template-columns: 26px 1fr; gap: 11px; padding-bottom: 16px; }
+  .n-flow-step:last-child { padding-bottom: 0; }
+  .n-flow-rail { position: relative; display: flex; justify-content: center; }
+  .n-flow-node { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--ground); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; color: var(--text); letter-spacing: -.02em; }
+  .n-flow-step:not(:last-child) .n-flow-rail::after { content: ""; position: absolute; top: 24px; bottom: -16px; left: 50%; width: 1px; background: var(--line-strong); transform: translateX(-50%); }
+  .n-flow-chev { position: absolute; bottom: 1px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-right: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); transform: rotate(45deg); background: var(--ground); z-index: 1; }
+  .n-flow-card { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 11px 13px 12px; margin-top: 1px; }
+  .n-flow-label { font-size: 15px; font-weight: 700; letter-spacing: -.025em; color: var(--text); }
+  .n-flow-sub { margin-top: 3px; font-size: 11.5px; font-weight: 500; line-height: 1.55; color: var(--quiet); }
+  .n-flow-text { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.65; color: var(--quiet); }
+  .n-flow-ref { margin-top: 5px; font-family: var(--font-num); font-size: 10.5px; font-weight: 500; color: var(--faint); }
+  .n-flow-cap { margin-top: 10px; font-size: 11px; line-height: 1.55; color: var(--faint); }
+
+  /* ============================================================
+     완료 · 읽기 확인 퀴즈 모달
+     ============================================================ */
+  .done-sheet { display: flex; flex-direction: column; max-height: 86dvh; overflow-y: hidden; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .dm-head { flex: 0 0 auto; }
+  .dm-kicker { margin-bottom: 4px; font-size: 9.5px; font-weight: 600; letter-spacing: .12em; color: var(--faint); }
+  .done-sheet h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; letter-spacing: -.03em; }
+  .dm-sub { margin-bottom: 8px; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
+  .dm-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 1px 4px; }
+  .dm-count { margin-bottom: 2px; padding-bottom: 8px; font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: .02em; }
+  .dm-q { padding: 12px 0 13px; border-top: 1px solid var(--line); }
+  .dm-q-head { display: flex; gap: 8px; align-items: baseline; margin-bottom: 9px; }
+  .dm-q-no { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+  .dm-q-txt { flex: 1 1 auto; font-size: 13.5px; line-height: 1.55; font-weight: 600; color: var(--text); word-break: keep-all; }
+  .dm-q.is-wrong .dm-q-no { color: var(--rose); }
+  .dm-opts { display: flex; flex-direction: column; gap: 6px; }
+  .dm-opt { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 6px; background: transparent; text-align: left; color: var(--text); }
+  .dm-opt:active:not(:disabled) { background: var(--fill); }
+  .dm-opt[aria-pressed="true"] { border-color: var(--text); background: var(--fill); }
+  .dm-opt:disabled { cursor: default; opacity: 1; }
+  .dm-opt-no { flex: 0 0 auto; width: 14px; padding-top: 2px; font-family: var(--font-num); font-size: 10.5px; font-weight: 600; color: var(--faint); }
+  .dm-opt-txt { flex: 1 1 auto; font-size: 12.5px; line-height: 1.55; font-weight: 500; word-break: keep-all; }
+  .dm-opt.is-correct { border-color: var(--good); background: var(--good-soft); }
+  .dm-opt.is-correct .dm-opt-no, .dm-opt.is-correct .dm-opt-txt { color: var(--good); font-weight: 700; }
+  .dm-opt.is-wrong { border-color: var(--rose); background: var(--rose-soft); }
+  .dm-opt.is-wrong .dm-opt-no, .dm-opt.is-wrong .dm-opt-txt { color: var(--rose); }
+  .dm-explain { margin-top: 8px; padding: 9px 11px; border-left: 2px solid var(--rose); background: var(--ground-2); font-size: 11.5px; line-height: 1.65; color: var(--quiet); word-break: keep-all; }
+  .dm-explain b { display: block; margin-bottom: 2px; color: var(--rose); font-weight: 700; }
+  .dm-result { margin: 12px 0 2px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; line-height: 1.6; color: var(--quiet); word-break: keep-all; }
+  .dm-result b { display: block; font-size: 13px; font-weight: 700; color: var(--text); }
+  .dm-result span { display: block; margin-top: 2px; }
+  .dm-result.pass { border-color: var(--good); background: var(--good-soft); }
+  .dm-result.pass b { color: var(--good); }
+  .dm-result.fail { border-color: var(--rose); background: var(--rose-soft); }
+  .dm-result.fail b { color: var(--rose); }
+  .dm-confirm { padding: 10px 0 2px; font-size: 13px; line-height: 1.65; color: var(--quiet); }
+  .dm-actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .dm-actions .dm-ghost { flex: 0 0 auto; height: 44px; padding: 0 14px; }
+  .dm-actions .dm-primary { flex: 1 1 auto; width: auto; min-width: 0; height: 44px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+  .dm-downgrade { flex: 0 0 auto; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; font-size: 11.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+  .dm-downgrade:disabled { opacity: .5; }
 </style>
 </head>
 <body>
@@ -1556,6 +1618,24 @@
   </div>
 </div>
 
+<!-- ============ 완료 · 읽기 확인 퀴즈 모달 ============ -->
+<div id="done-modal" class="sheet-modal" hidden>
+  <div class="sheet-backdrop" id="done-backdrop"></div>
+  <div class="sheet done-sheet">
+    <div class="sheet-grab"></div>
+    <div class="dm-head">
+      <div class="dm-kicker" id="dm-kicker">읽기 확인</div>
+      <h3 id="dm-title">읽기 확인</h3>
+      <div class="dm-sub" id="dm-sub"></div>
+    </div>
+    <div class="dm-scroll" id="dm-scroll">
+      <div id="dm-body"></div>
+      <div id="dm-result" class="dm-result" hidden></div>
+    </div>
+    <div class="dm-actions" id="dm-actions"></div>
+  </div>
+</div>
+
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -1622,7 +1702,8 @@
     zoom: { scale: 1, tx: 0, ty: 0, drag: null, pinch: null, lastTap: 0 },
     hl: { pending: null, editing: null, color: 'yellow', barHoldUntil: 0, selTimer: null },
     bookmarkTimer: null,
-    bookmarkDirty: false
+    bookmarkDirty: false,
+    quiz: { open: false, mode: '', items: [], answered: {}, graded: false, passed: false, busy: false, lastSig: '' }
   };
 
   /* ============================================================
@@ -2087,6 +2168,7 @@
     clearAppendixCache();
     $('memo-modal').hidden = true;
     $('fs-modal').hidden = true;
+    closeDoneModal();
     hideHlUi();
     closeViewer(true);
     if (state.bookmarkTimer) { clearTimeout(state.bookmarkTimer); state.bookmarkTimer = null; }
@@ -2553,6 +2635,7 @@
   }
   function closeViewer(silent) {
     if (!state.viewerOpen && $('viewer').hidden) return;
+    closeDoneModal();
     stopTtsAndClose();
     hideHlUi();
     state.viewerOpen = false;
@@ -2916,6 +2999,34 @@
     h += '</div>';
     return h;
   }
+  // sections[].flows — 책 속 스캔 흐름 도식 대신 네이티브 세로 스텝 카드 (1px 화이트/스페이스 그레이)
+  function nativeFlowHtml(fl) {
+    if (!fl || !fl.steps || !fl.steps.length) return '';
+    var h = '<div class="n-flow-wrap"' + (fl.id ? ' data-flow-id="' + esc(fl.id) + '"' : '') + '>';
+    if (fl.title || fl.kicker) {
+      h += '<div class="n-flow-head">';
+      if (fl.kicker) h += '<span class="n-flow-kicker">' + esc(fl.kicker) + '</span>';
+      if (fl.title) h += '<span class="n-flow-title">' + esc(fl.title) + '</span>';
+      h += '</div>';
+    }
+    h += '<ol class="n-flow-list">';
+    fl.steps.forEach(function (st, i) {
+      var last = i === fl.steps.length - 1;
+      h += '<li class="n-flow-step">' +
+        '<span class="n-flow-rail" aria-hidden="true"><span class="n-flow-node num">' + pad2(i + 1) + '</span>' +
+        (last ? '' : '<span class="n-flow-chev"></span>') + '</span>' +
+        '<div class="n-flow-card">' +
+        '<div class="n-flow-label" data-tts>' + esc(st.label) + '</div>' +
+        (st.sub ? '<div class="n-flow-sub">' + esc(st.sub) + '</div>' : '') +
+        (st.text ? '<div class="n-flow-text">' + esc(st.text) + '</div>' : '') +
+        (st.ref ? '<div class="n-flow-ref">' + esc(st.ref) + '</div>' : '') +
+        '</div></li>';
+    });
+    h += '</ol>';
+    if (fl.caption) h += '<div class="n-flow-cap">' + esc(fl.caption) + '</div>';
+    h += '</div>';
+    return h;
+  }
   function figureHtml(it, imgId, opts) {
     var img = findImage(it, imgId);
     if (!img) return '';
@@ -3069,6 +3180,7 @@
     var paras = s.paragraphs || [];
     var imgs = s.images || [];
     var tbls = s.tables || [];
+    var flows = s.flows || [];
     for (var i = 0; i < paras.length; i++) {
       h += '<p class="para" data-tts>' + esc(paras[i]) + '</p>';
       imgs.forEach(function (im) {
@@ -3079,10 +3191,17 @@
       tbls.forEach(function (tb) {
         if ((tb.afterParagraph == null ? 0 : tb.afterParagraph) === i) h += nativeTableHtml(tb);
       });
+      flows.forEach(function (fl) {
+        if ((fl.afterParagraph == null ? 0 : Number(fl.afterParagraph)) === i) h += nativeFlowHtml(fl);
+      });
     }
     tbls.forEach(function (tb) {
       var ap = tb.afterParagraph == null ? 0 : Number(tb.afterParagraph);
       if (!(ap >= 0 && ap < paras.length)) h += nativeTableHtml(tb);
+    });
+    flows.forEach(function (fl) {
+      var ap = fl.afterParagraph == null ? 0 : Number(fl.afterParagraph);
+      if (!(ap >= 0 && ap < paras.length)) h += nativeFlowHtml(fl);
     });
     var extras = [];
     if (s.notes && s.notes.length) s.notes.forEach(function (n) { extras.push(n); });
@@ -3189,9 +3308,220 @@
     if (has && !dot) { dot = document.createElement('span'); dot.className = 'dotmark'; btn.appendChild(dot); }
     if (!has && dot) dot.remove();
   }
+  /* ============================================================
+     완료 · 읽기 확인 퀴즈
+     - 마지막 페이지(또는 전체 펼치기)에서만 ✓ 완료 가능
+     - 레시피 quiz 에서 랜덤 5문제, 5/5(100%) 맞혀야만 N독 완료
+     - 틀리면 정답·해설을 보여 주고 '본문 다시 읽으러 가기'로 닫는다
+     - count >= 1 이면 '−1독 되돌리기'로 1회씩 차감 (0 이면 completed[id] 삭제)
+     ============================================================ */
+  function isOnLastPage() {
+    if (state.expanded) return true;
+    var total = stepDefs().length;
+    return total > 0 && state.step >= total - 1;
+  }
+  function quizPool(it) {
+    var q = it && it.quiz;
+    if (!Array.isArray(q)) return [];
+    return q.filter(function (x) {
+      return x && typeof x.q === 'string' && Array.isArray(x.options) && x.options.length >= 2 &&
+        Number(x.answer) >= 0 && Number(x.answer) < x.options.length;
+    });
+  }
+  function shuffleArr(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function buildQuizSet(it) {
+    var pool = quizPool(it);
+    if (!pool.length) return [];
+    var n = Math.min(5, pool.length);
+    var all = pool.map(function (_, i) { return i; });
+    var pick = null;
+    for (var attempt = 0; attempt < 15; attempt++) {
+      var c = shuffleArr(all).slice(0, n).sort(function (a, b) { return a - b; });
+      pick = c;
+      if (c.join(',') !== state.quiz.lastSig) break;
+    }
+    state.quiz.lastSig = pick.join(',');
+    return pick.map(function (qi) {
+      var src = pool[qi];
+      var order = shuffleArr(src.options.map(function (_, i) { return i; }));
+      return {
+        q: src.q,
+        options: order.map(function (oi) { return src.options[oi]; }),
+        answer: order.indexOf(Number(src.answer)),
+        explain: src.explain || ''
+      };
+    });
+  }
   function toggleDone() {
     var it = state.current;
     if (!it) return;
+    if (!isOnLastPage()) {
+      showToast('마지막 페이지까지 읽고 완료할 수 있어요');
+      return;
+    }
+    openDoneModal();
+  }
+  function openDoneModal() {
+    var it = state.current;
+    if (!it) return;
+    hideHlUi();
+    var items = buildQuizSet(it);
+    state.quiz.open = true;
+    state.quiz.mode = items.length ? 'quiz' : 'confirm';
+    state.quiz.items = items;
+    state.quiz.answered = {};
+    state.quiz.graded = false;
+    state.quiz.passed = false;
+    state.quiz.busy = false;
+    $('done-modal').hidden = false;
+    renderDoneModal();
+  }
+  function closeDoneModal() {
+    state.quiz.open = false;
+    state.quiz.mode = '';
+    state.quiz.items = [];
+    state.quiz.answered = {};
+    state.quiz.graded = false;
+    state.quiz.passed = false;
+    state.quiz.busy = false;
+    $('done-modal').hidden = true;
+  }
+  function updateDoneModalActions() {
+    var it = state.current, q = state.quiz;
+    if (!it) return;
+    var c = doneCount(it.id);
+    var h = '';
+    if (c >= 1) h += '<button type="button" class="dm-downgrade" id="dm-downgrade">−1독 되돌리기</button>';
+    if (q.mode === 'quiz') {
+      if (!q.graded) {
+        var all = q.items.length > 0 && Object.keys(q.answered).length === q.items.length;
+        h += '<button type="button" class="ghost-btn dm-ghost" data-dm="close">닫기</button>';
+        h += '<button type="button" class="primary-btn dm-primary" id="dm-submit"' + (all ? '' : ' disabled') + '>채점하기</button>';
+      } else if (!q.passed) {
+        h += '<button type="button" class="ghost-btn dm-ghost" data-dm="close">닫기</button>';
+        h += '<button type="button" class="primary-btn dm-primary" id="dm-reread">본문 다시 읽으러 가기</button>';
+      } else {
+        h += '<button type="button" class="primary-btn dm-primary" data-dm="close">닫기</button>';
+      }
+    } else {
+      h += '<button type="button" class="ghost-btn dm-ghost" data-dm="close">닫기</button>';
+      h += '<button type="button" class="primary-btn dm-primary" id="dm-confirm">' + (c + 1) + '독 완료하기</button>';
+    }
+    $('dm-actions').innerHTML = h;
+  }
+  function doneModalSubText(it, c) {
+    var q = state.quiz;
+    if (q.mode === 'quiz') {
+      var n = q.items.length;
+      return '랜덤 ' + n + '문제 · ' + n + '/' + n + ' 모두 맞혀야 ' + (c + 1) + '독 완료';
+    }
+    return '마지막 페이지까지 읽었어요. ' + (c > 0 ? (c + '독 완료됨 · 다음은 ' + (c + 1) + '독') : '1독 완료로 기록합니다.');
+  }
+  function renderDoneModal() {
+    var it = state.current, q = state.quiz;
+    if (!it) return;
+    var c = doneCount(it.id);
+    $('dm-kicker').textContent = q.mode === 'quiz' ? '읽기 확인 퀴즈' : '읽기 완료';
+    $('dm-title').textContent = pad2(it.no) + ' · ' + it.title;
+    $('dm-sub').textContent = doneModalSubText(it, c);
+    var body = '';
+    if (q.mode === 'quiz') {
+      body += '<div class="dm-count" id="dm-count">0 / ' + q.items.length + ' 답 선택</div>';
+      q.items.forEach(function (item, qi) {
+        body += '<div class="dm-q" data-q="' + qi + '">' +
+          '<div class="dm-q-head"><span class="dm-q-no num">Q' + (qi + 1) + '</span><span class="dm-q-txt">' + esc(item.q) + '</span></div>' +
+          '<div class="dm-opts">';
+        item.options.forEach(function (opt, oi) {
+          body += '<button type="button" class="dm-opt" data-q="' + qi + '" data-o="' + oi + '" aria-pressed="false">' +
+            '<span class="dm-opt-no">' + 'ABCD'.charAt(oi) + '</span><span class="dm-opt-txt">' + esc(opt) + '</span></button>';
+        });
+        body += '</div><div class="dm-explain" data-explain="' + qi + '" hidden></div></div>';
+      });
+    } else {
+      body += '<div class="dm-confirm">‘' + esc(it.title) + '’ ' + (c > 0 ? (c + '독 완료한 레시피예요. ') : '') + '마지막 페이지까지 읽었으면 완료로 기록할게요.</div>';
+    }
+    $('dm-body').innerHTML = body;
+    var res = $('dm-result');
+    res.hidden = true;
+    res.className = 'dm-result';
+    res.innerHTML = '';
+    updateDoneModalActions();
+  }
+  function chooseQuizOption(qi, oi) {
+    var q = state.quiz;
+    if (!q.open || q.graded || q.mode !== 'quiz') return;
+    if (!(qi >= 0 && qi < q.items.length)) return;
+    q.answered[qi] = oi;
+    qsa('#dm-body .dm-opt[data-q="' + qi + '"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-o')) === oi));
+    });
+    var n = Object.keys(q.answered).length;
+    var cnt = $('dm-count');
+    if (cnt) cnt.textContent = n + ' / ' + q.items.length + ' 답 선택';
+    var sb = $('dm-submit');
+    if (sb) sb.disabled = !(n === q.items.length);
+  }
+  function gradeQuiz() {
+    var it = state.current, q = state.quiz;
+    if (!it || q.mode !== 'quiz' || q.graded) return;
+    if (Object.keys(q.answered).length !== q.items.length) { showToast(q.items.length + '문제 전부 답해 주세요'); return; }
+    var correct = 0;
+    q.items.forEach(function (item, qi) {
+      var picked = Number(q.answered[qi]);
+      var ok = picked === item.answer;
+      if (ok) correct++;
+      qsa('#dm-body .dm-opt[data-q="' + qi + '"]').forEach(function (b) {
+        var oi = Number(b.getAttribute('data-o'));
+        b.disabled = true;
+        if (oi === item.answer) b.classList.add('is-correct');
+        if (oi === picked && !ok) b.classList.add('is-wrong');
+      });
+      if (!ok) {
+        var box = qsa('#dm-body .dm-q[data-q="' + qi + '"]')[0];
+        if (box) box.classList.add('is-wrong');
+        var ex = qsa('#dm-body .dm-explain[data-explain="' + qi + '"]')[0];
+        if (ex) {
+          ex.hidden = false;
+          ex.innerHTML = '<b>오답 · 정답: ' + esc(item.options[item.answer]) + '</b>' + (item.explain ? esc(item.explain) : '');
+        }
+      }
+    });
+    q.graded = true;
+    var full = q.items.length;
+    var res = $('dm-result');
+    res.hidden = false;
+    if (correct === full) {
+      q.passed = true;
+      res.className = 'dm-result pass';
+      res.innerHTML = '<b>' + correct + ' / ' + full + ' · 만점 통과!</b><span>읽기 확인을 마쳤어요. ' + (doneCount(it.id) + 1) + '독 완료로 기록하는 중…</span>';
+      completeRecipe().then(function (cnt) {
+        if (state.quiz.open) {
+          res.innerHTML = '<b>' + correct + ' / ' + full + ' · 만점 통과 — ' + cnt + '독 완료!</b><span>전체 진도에 반영했어요.</span>';
+          updateDoneModalActions();
+        }
+      }).catch(function () {
+        q.passed = false;
+        res.className = 'dm-result fail';
+        res.innerHTML = '<b>완료로 저장하지 못했어요</b><span>잠시 후 마지막 페이지에서 ✓를 눌러 다시 시도해 주세요.</span>';
+        if (state.quiz.open) updateDoneModalActions();
+      });
+    } else {
+      res.className = 'dm-result fail';
+      res.innerHTML = '<b>' + correct + ' / ' + full + ' · 아직 통과하지 못했어요</b><span>5문제를 모두 맞혀야 완료됩니다. 본문을 다시 읽고 마지막 페이지에서 ✓를 눌러 새 문제로 도전해 주세요.</span>';
+      updateDoneModalActions();
+    }
+    try { res.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
+  function completeRecipe() {
+    var it = state.current;
+    if (!it) return Promise.reject(new Error('no current recipe'));
     var count = doneCount(it.id) + 1;
     var nowIso = todayIso();
     var completed = {};
@@ -3199,7 +3529,7 @@
       completed[k] = state.progress.completed[k];
     });
     completed[it.id] = { done: true, count: count, lastDoneAt: nowIso };
-    // 책갈피 page 를 0(1페지)으로 초기화해 다음 회차를 준비한다. 형광펜·메모는 그대로 유지.
+    // 책갈피 page 를 0(1페이지)으로 초기화해 다음 회차를 준비한다. 형광펜·메모는 그대로 유지.
     var bm = {};
     Object.keys(bookmarksMap()).forEach(function (k) { bm[k] = bookmarksMap()[k]; });
     bm[it.id] = { mode: state.mode === 'summary' ? 'summary' : 'full', page: 0, total: stepDefs().length, audioSec: 0, updatedAt: nowIso };
@@ -3207,7 +3537,7 @@
     state.bookmarkDirty = false;
     var btn = $('done-btn');
     btn.disabled = true;
-    fsCommit(progressDocPath(), { completed: completed, bookmarks: bm, updatedAt: nowIso }, ['completed', 'bookmarks', 'updatedAt'])
+    return fsCommit(progressDocPath(), { completed: completed, bookmarks: bm, updatedAt: nowIso }, ['completed', 'bookmarks', 'updatedAt'])
       .then(function () {
         state.progress.completed = completed;
         state.progress.bookmarks = bm;
@@ -3217,11 +3547,77 @@
         renderToday();
         renderToc();
         showToast(count + '독 완료! 전체 진도에 반영했어요');
+        return count;
       })
-      .catch(function () {
+      .catch(function (e) {
         btn.disabled = false;
         showToast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        throw e;
       });
+  }
+  function downgradeDone() {
+    var it = state.current;
+    if (!it) return;
+    var cur = doneCount(it.id);
+    if (cur < 1) return;
+    var next = cur - 1;
+    var nowIso = todayIso();
+    var completed = {};
+    Object.keys(state.progress.completed || {}).forEach(function (k) { completed[k] = state.progress.completed[k]; });
+    if (next <= 0) {
+      delete completed[it.id];
+    } else {
+      completed[it.id] = { done: true, count: next, lastDoneAt: (state.progress.completed && state.progress.completed[it.id] && state.progress.completed[it.id].lastDoneAt) || nowIso };
+    }
+    var dbtn = $('dm-downgrade');
+    if (dbtn) dbtn.disabled = true;
+    fsCommit(progressDocPath(), { completed: completed, updatedAt: nowIso }, ['completed', 'updatedAt'])
+      .then(function () {
+        state.progress.completed = completed;
+        state.progress.updatedAt = nowIso;
+        updateDoneBtn();
+        renderToday();
+        renderToc();
+        var res = $('dm-result');
+        if (state.quiz.passed && res && !res.hidden) {
+          res.className = 'dm-result fail';
+          res.innerHTML = '<b>되돌렸어요 — 현재 ' + next + '독</b><span>' + (next > 0 ? (next + '독으로 돌아갔습니다.') : '미완료(0독) 상태가 되었어요.') + '</span>';
+          state.quiz.passed = false;
+        }
+        if (state.quiz.open) {
+          $('dm-sub').textContent = doneModalSubText(it, next);
+          updateDoneModalActions();
+        }
+        showToast(next > 0 ? (cur + '독 → ' + next + '독으로 되돌렸어요') : (cur + '독을 되돌려 미완료로 돌렸어요'));
+      })
+      .catch(function () {
+        if (dbtn) dbtn.disabled = false;
+        showToast('되돌리지 못했어요. 잠시 후 다시 시도해 주세요.');
+      });
+  }
+  function onDoneModalClick(e) {
+    var t = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (t.id === 'dm-downgrade') { downgradeDone(); return; }
+    if (t.id === 'dm-submit') { gradeQuiz(); return; }
+    if (t.id === 'dm-confirm') {
+      if (state.quiz.busy) return;
+      state.quiz.busy = true;
+      completeRecipe().then(function () {
+        state.quiz.busy = false;
+        closeDoneModal();
+      }).catch(function () { state.quiz.busy = false; });
+      return;
+    }
+    if (t.id === 'dm-reread') {
+      closeDoneModal();
+      showToast('본문을 다시 읽고 마지막 페이지에서 ✓를 눌러 주세요');
+      return;
+    }
+    if (t.getAttribute('data-dm') === 'close') { closeDoneModal(); return; }
+    if (t.classList && t.classList.contains('dm-opt')) {
+      chooseQuizOption(Number(t.getAttribute('data-q')), Number(t.getAttribute('data-o')));
+    }
   }
   function openMemo() {
     var it = state.current;
@@ -4316,6 +4712,8 @@
     $('v-prev').addEventListener('click', function () { goStep(state.step - 1, 'prev'); });
     $('v-next').addEventListener('click', function () { goStep(state.step + 1, 'next'); });
     $('done-btn').addEventListener('click', toggleDone);
+    $('done-modal').addEventListener('click', onDoneModalClick);
+    $('done-backdrop').addEventListener('click', closeDoneModal);
     $('memo-btn').addEventListener('click', openMemo);
     $('memo-backdrop').addEventListener('click', function () { $('memo-modal').hidden = true; });
     $('memo-close').addEventListener('click', function () { $('memo-modal').hidden = true; });
@@ -4457,6 +4855,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!$('img-modal').hidden) { closeImgModal(); return; }
+        if (!$('done-modal').hidden) { closeDoneModal(); return; }
         if (!$('drawer').hidden) {
           if (state.drawer.mapId) { state.drawer.mapId = null; state.drawer.mapErr = null; renderDrawer(); }
           else closeDrawer();
@@ -4469,6 +4868,7 @@
       }
       if (!state.viewerOpen) return;
       if (!$('hl-modal').hidden) return;
+      if (!$('done-modal').hidden) return;
       if (e.key === 'ArrowRight') goStep(state.step + 1, 'next');
       if (e.key === 'ArrowLeft') goStep(state.step - 1, 'prev');
     });

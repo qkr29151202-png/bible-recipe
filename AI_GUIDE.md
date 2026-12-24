@@ -52,9 +52,11 @@
   sections:[ { id, no, title, scripture, badge, keyLine, paragraphs[],
                images[{id, afterParagraph, caption}],
                tables[{id, afterParagraph, title, kicker?, quote?{text,ref}, cols[], rows[][], widths[], mergeCol?, footnote?}],
+               flows[{id, afterParagraph, kicker?, title?, caption?, steps[{label, sub?, text?, ref?}]}],
                notes[{title,kind:'list',items[]}],
                glossary[{term,sub?,text} or {term,kind:'list',items[]}],
                margin[] } ],
+  quiz:[ { q, options:[4개], answer:0..3, explain } ],   // 읽기 확인 퀴즈 7~8문제 (강의 핵심 흐름만)
   cross:{ label, badge, title, imageId, note,
           stages:[ {key:'to'|'the'|'from', label, title, summary, items:[{heading, paragraphs[]}]} ],
           crossSummary:[ {label, head, text} ] },
@@ -62,6 +64,8 @@
 ```
 - `images[].data`는 **WebP data URL** (가로 최대 960px, 품질 80, 장당 ~40~80KB). 로고 등 작은 그림 예외.
 - 문서 전체 1MB 미만 확인(`recipe_quick.py upload`가 검사).
+- **`quiz` (읽기 확인 퀴즈)**: 레시피마다 `{ q, options[4], answer(0~3), explain }` 7~8문제를 `bible_recipe_items/rNN` 문서에만 둔다(공개 `index.html`에 문제를 하드코딩하지 않는다 — 저작권·껍데기 원칙). 지엽적/억지 문제 금지, 그 강의의 핵심 흐름·인물·사건·언약·교훈 위주로 본문 팩트에서만 낸다. 앱은 마지막 페이지에서 `✓`를 누르면 그 `quiz`에서 **랜덤 5문제**(문제·선지 순서 섞음, 5문제 전부 답해야 채점)를 내고 **5/5(100%)를 맞혀야만** `completed[id].count + 1`·`bookmarks[id].page = 0` 으로 N독 완료한다. 하나라도 틀리면 틀린 문제 표시·정답·`explain` 힌트를 보여 주고 `본문 다시 읽으러 가기`로 모달만 닫는다(다시 마지막 페이지에서 `✓` → 새 랜덤 5문제). `quiz`가 없는 레시피는 완료 확인 모달만 뜬다.
+- **`sections[].flows` (네이티브 세로 스텝 카드)**: 책 속 스캔 흐름 도식(예: r05 `img_sinai_camp` 애굽 → 출애굽 → 시내산)은 이미지로 넣지 않고 `flows`로 데이터화한다. `nativeFlowHtml(fl)`가 1px 테두리 세로 스텝 카드(`.n-flow-wrap`·`.n-flow-step`·`.n-flow-node` 01·02·03 → 1px 세로선·아래 화살촉 → `.n-flow-card`)로 그리며, 문단 `afterParagraph` 뒤에 삽입된다(범위 밖이면 맨 끝). `steps[].label`은 큰 제목, `sub`는 기간·장소, `text`는 설명, `ref`는 작은 각주. 화이트/스페이스 그레이 토큰(`--card`·`--line`·`--line-strong`·`--ground`)만 써서 라이트·다크 모두 1px 미니멀 톤을 유지한다.
 
 ### `bible_recipe_audio/{key}_meta`, `{key}_0..{count-1}`
 ```
@@ -95,7 +99,7 @@
 4. `python3 scripts/recipe_quick.py new <no> --out rNN.json` → 채우기 → `upload rNN.json`.
 5. 앱 `index.html`의 `app-version`을 올려 커밋, `main`·`gh-pages` 푸시.
    - 낭독 오디오를 붙이는 레시피는 MP3를 (저장소에 커밋하지 말고) Firestore `bible_recipe_audio`에 `rNN_summary`/`rNN_full` 키로 base64 청크 업로드한 뒤, `index.html`의 `AUDIO_TRACKS[레시피id]`에 `{ summaryKey: 'rNN_summary', fullKey: 'rNN_full', chapters: { summary: [...], full: [...] } }` 형식으로 올린다. `chapters`는 `stepDefs()` 카드 순서대로 **그 카드 낭독이 시작하는 초(초 단위 숫자 배열, 첫 값은 0)**이며, 요약은 5장(한눈 핵심·2분 줄거리·핵심 포인트·도식 한눈에·십자가), 전체는 9장(overview·해설 1~7·십자가) 순이다. 낭독이 없는 카드(예: 요약의 도식)는 다음 낭독 카드의 시작 초를 쓴다. 앞으로 추가되는 레시피도 이 `chapters` 타임스탬프 매핑 규격을 따른다.
-6. Playwright 390×844로 PIN→진입→요약/전체 전환→이미지 로드→완료 체크→목차 52개→다크/라이트 넘침 0→콘솔 0 확인.
+6. Playwright 390×844로 PIN→진입→요약/전체 전환→이미지 로드→마지막 페이지 전 완료 차단(1/9 토스트)→마지막 페이지 퀴즈 모달(랜덤 5문제 오답 시 다시 읽기 / 5/5 통과 시 N독 완료)→`−1독 되돌리기`→`flows` 세로 스텝 카드→목차 52개→다크/라이트 넘침 0→콘솔 0 확인.
 
 ## 4. 앱 내부 구조 빠른 지도
 - 잠금: `hashPin`(salt `bible-recipe-v1`) ↔ `PIN_HASH`(도협) / `PIN_HASH_WIFE`(아내) — `pinHashFor()`, 5회 실패 30초 잠금(프로필별), Face ID(WebAuthn, `localStorage bible_recipe_webauthn_v1` / `_wife`).
@@ -109,6 +113,6 @@
 - 형광펜·메모: `selectionchange`/`mouseup`/`touchend` → `evalHlSelection()` → `#hl-bar`(🖍️ 하이라이트 · 메모) → `#hl-modal`(구절·4색·메모) → `commitHighlights()` → `applyHighlights()`가 `mark.hl`로 감싼다(메모 있으면 CSS `::after`로 📝, `textContent` 불변). `mark.hl` 탭 → 같은 모달에서 수정/삭제(삭제는 2탭 확인).
 - 읽어주기: 성우 오디오(MP3)만. `AUDIO_TRACKS[id]` 없는 레시피는 `updateTtsBtnState()`가 `[🔊]` 를 disabled(opacity .35)로 두고 클릭 시 토스트. speechSynthesis(기계음) 코드는 없음.
 - 확대: `openImgModal()` (핀치·드래그·더블탭·휠).
-- 진행 저장: `toggleDone()`(N회차 count++, bookmarks 페이지 0 초기화), `saveMemo()`, `commitHighlights()`, 자동 책갈피 `currentBookmarkSnapshot()`·`scheduleBookmarkSave()`(800ms)·`flushBookmark()` → `fsCommit(progressDocPath(), …)`.
+- 진행 저장: `✓`(`#done-btn`) → `toggleDone()` 이 **마지막 페이지**(`state.step >= stepDefs().length - 1`, 전체 펼치기 예외)인지 먼저 확인하고 아니면 `"마지막 페이지까지 읽고 완료할 수 있어요"` 토스트로 막는다 → 마지막 페이지면 `openDoneModal()`(`#done-modal`). `state.quiz = { open, mode:'quiz'|'confirm', items[], answered{}, graded, passed, busy, lastSig }`. 퀴즈는 `buildQuizSet()`(랜덤 5문제·선지 셔플) → `chooseQuizOption()` → `gradeQuiz()` → 5/5일 때만 `completeRecipe()`(N회차 count++, bookmarks 페이지 0 초기화, `lastDoneAt`). 오답이면 `.is-wrong`·`.is-correct`·`.dm-explain` 표시 후 `본문 다시 읽으러 가기`(`#dm-reread`)로 닫힘. `count >= 1`이면 모달 하단 `−1독 되돌리기`(`#dm-downgrade`) → `downgradeDone()`이 1회 차감, 0이 되면 `completed[id]` 삭제(bookmarks·highlights·memos는 건드리지 않는다). `saveMemo()`, `commitHighlights()`, 자동 책갈피 `currentBookmarkSnapshot()`·`scheduleBookmarkSave()`(800ms)·`flushBookmark()` → `fsCommit(progressDocPath(), …)`.
 - 부록 서랍: 홈·목차 상단 `.ref-bar`(`#ref-orient` / `#ref-maps`) → `openDrawer(tab)` → `#drawer`(전체 화면, z 70). 상태 `state.appendix`·`state.maps{}`·`state.drawer{open,tab,mapId,err,mapErr}`. `renderDrawer()` → 오리엔테이션 `orientationHtml()` 또는 지도 목록 `mapsListHtml()` → 지도 상세 `renderMapDetail(id)`(`ensureMap`로 `bible_recipe_maps/mapNN` 지연 로드). `d-back`은 상세→목록→닫기, 탭 `.d-tab[data-dtab]` 전환, Esc도 같은 우선순위. `openImgModal(imgId, doc)`의 둘째 인자로 지도 문서를 넘긴다(없으면 `state.current`).
 - 자동 최신화: `checkForUpdate()` (30s 쿨다운, sessionStorage 가드, `?v=<serverVer>` replace).
