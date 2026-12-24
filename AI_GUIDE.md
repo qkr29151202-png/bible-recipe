@@ -70,7 +70,8 @@
 - 데이터: `loadData()` → catalog+progress → `ensureItem(id)` → `state.items[id]`.
 - 오늘/목차: `renderToday()`, `renderToc()`.
 - 뷰어: `stepDefs()` (summary 5장 / full 9장) → `renderCard()` 종류 cover·story·points·diagrams·crossSummary·overview·section·cross. 스와이프는 `#v-scroll` touch 이벤트, 키보드 ←/→(선택 중·모달 열림 시 제외).
-- 카드 넘김 유도: `renderViewer()`가 한 장씩 모드에서 `.step-stage`(우측 15px 패딩) 안에 카드 + `.peek-next`(다음 카드 모서리 15px 노출, 탭 시 다음)를 그리고, `updateStepNav()`가 `#step-nav`(`◀ 이전 | n / N | 다음: ② 제목 →`)·`#sn-hint`(`옆으로 밀어서 넘기기 →`)를 갱신한다. `stepTitle()`이 카드별 제목을 만든다. 전체 펼치기에서는 숨김.
+- 카드 넘김 UI: 하단 플로팅 캡슐 한 줄(`.v-bottom` — 읽어주기·메모 | ‹ n / N › | 완료 체크)만 쓴다. 구 `.peek-next`·`.step-nav`·`.sn-hint`는 삭제됨. `updateStepNav()`가 `#sn-count`와 이전/다음 버튼 상태를 갱신하고, 전체 펼치기에서는 화살표를 숨기고 `전체 N장`을 표시한다. 전체 펼치기 전환은 상단 `Aa` 시트의 보기 방식 버튼(`#fs-view-paged` / `#fs-view-expanded`)에서 한다.
+- 도식 타임라인: `renderOverviewCard()`·`renderDiagramsCard()`는 스캔 이미지 `img_timeline` 대신 `nativeTimelineHtml()`의 네이티브 HTML 타임라인을 그린다. 레시피별 연대 데이터는 `TIMELINE_PRESETS`(현재 r01)에 있고, 없으면 `days`로 폴백한다. `overview.flow`의 지금 공간·주요 인물은 1px 메타 테이블, 통포인트는 인용구 블록으로 표시한다.
 - 형광펜·메모: `selectionchange`/`mouseup`/`touchend` → `evalHlSelection()` → `#hl-bar`(🖍️ 하이라이트 · 메모) → `#hl-modal`(구절·4색·메모) → `commitHighlights()` → `applyHighlights()`가 `mark.hl`로 감싼다(메모 있으면 CSS `::after`로 📝, `textContent` 불변). `mark.hl` 탭 → 같은 모달에서 수정/삭제(삭제는 2탭 확인).
 - 읽어주기: `collectTtsText()`가 `[data-tts]` 요소를 모아 `chunkText()` → SpeechSynthesis(ko-KR).
 - 확대: `openImgModal()` (핀치·드래그·더블탭·휠).
