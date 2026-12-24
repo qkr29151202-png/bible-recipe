@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통독레시피">
 <meta name="theme-color" content="#0C0C0E">
-<meta name="app-version" content="20261224-2345">
+<meta name="app-version" content="20261224-2350">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#F5F1E8'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=book1">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=book1">
@@ -1710,7 +1710,7 @@
   function renderStoryCard(it, idx) {
     var h = '<div class="step-card" data-step="story">';
     h += stepLabel('02', '2분 줄거리');
-    h += '<div class="sec-head"><div class="sec-head-main"><div class="sec-kicker">⚡ 핵심 요약</div><h2 class="sec-title">원역사, 한 줄로 잇기</h2></div></div>';
+    h += '<div class="sec-head"><div class="sec-head-main"><div class="sec-kicker">⚡ 핵심 요약</div><h2 class="sec-title">' + esc(it.title) + ', 한 줄로 잇기</h2></div></div>';
     h += '<div class="keyline"><span class="kl-mark">한줄</span><span data-tts>' + esc(it.oneLiner) + '</span></div>';
     (it.summary.storyline || []).forEach(function (s, i) {
       h += '<div class="story-item" data-tts><div class="story-no">' + pad2(i + 1) + '</div><div><div class="story-k">' + esc(s.k) + '</div><div class="story-text">' + esc(s.text) + '</div></div></div>';
@@ -1747,7 +1747,7 @@
     var h = '<div class="step-card" data-step="crossSummary">';
     h += stepLabel('05', '십자가 레시피');
     h += '<div class="sec-head"><div class="sec-head-main"><div class="sec-kicker">⚡ 핵심 요약</div><h2 class="sec-title">' + esc(cr.title || '십자가 레시피') + '</h2></div></div>';
-    h += '<div class="keyline"><span class="kl-mark">요약</span><span data-tts>심판, 은혜, 언약, 복 — 원역사의 모든 선이 예수 그리스도의 십자가로 수렴됩니다.</span></div>';
+    h += '<div class="keyline"><span class="kl-mark">요약</span><span data-tts>심판, 은혜, 언약, 복 — 이 레시피의 모든 선이 예수 그리스도의 십자가로 수렴됩니다.</span></div>';
     (cr.crossSummary || []).forEach(function (c) {
       var cls = /^to/i.test(c.label) ? 'to' : (/^the/i.test(c.label) ? 'the' : 'from');
       h += '<div class="csum-item ' + cls + '"><div class="csum-rail"><span class="csum-node"></span></div>' +
