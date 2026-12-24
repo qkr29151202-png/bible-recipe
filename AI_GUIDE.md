@@ -3,7 +3,7 @@
 > 앞으로 이 앱을 고치거나 다음 레시피(r02~r52)를 추가하는 AI/개발자를 위한 안내.
 
 ## 0. 절대 규칙
-1. **책 본문·크롭 이미지·낭독 오디오(MP3)는 이 저장소에 절대 커밋하지 않는다.** 공개 저장소에는 앱 껍데기 코드(index.html·아이콘·manifest·scripts)만 둔다. 콘텐츠는 Firestore `fitness-log-bf1c3`에만. (2026-12-25 공개 `audio/` 제거·히스토리 정리 — 오디오도 `bible_recipe_audio` 컬렉션에서만 읽는다.)
+1. **책 본문·크롭 이미지·낭독 오디오(MP3)는 이 저장소에 절대 커밋하지 않는다.** 공개 저장소에는 앱 껍데기 코드(index.html·아이콘·manifest·scripts)만 둔다. 콘텐츠는 Firestore `fitness-log-bf1c3`에만. (2026-12-25 공개 `audio/` 제거·히스토리 정리 — 오디오도 `bible_recipe_audio` 컬렉션에서만 읽는다.) 부록 오리엔테이션(p14~31)과 성경 지도 9장(p614~622)도 마찬가지로 `bible_recipe_meta/appendix`·`bible_recipe_maps/mapNN` 문서뿐이다.
 2. 잠금 구조 유지: 인증 통과 전에는 Firestore 요청 0건. PIN 해시(salt+sha256)만 코드에, `0523` 평문 금지.
 3. 배포 후 `index.html`의 `<meta name="app-version" content="YYYYMMDD-HHMM">`을 반드시 올린다. 자동 최신화가 이 값을 비교해 `?v=<ver>`로 리로드한다.
 4. `gh-pages` 브랜치가 실제 Pages 소스다. `main`과 `gh-pages`를 함께 푸시한다.
@@ -65,6 +65,24 @@
 ```
 - 낭독 MP3는 base64 인코딩 후 650,000자(4의 배수 → 각 청크가 독립적으로 유효한 base64) 단위로 쪼개 저장한다. `index.html` `AUDIO_TRACKS[id].summaryKey/fullKey`가 `key`를 가리키고, 🔈를 누르면(PIN/Face ID 잠금 해제 후에만 도달) `{key}_meta` → `{key}_0..N` 병렬 GET → base64 → `Uint8Array` → `Blob('audio/mpeg')` → `URL.createObjectURL`로 `<audio>`에 연결한다(세션 내 Blob URL 캐시, 로딩 중 오디오 바에 `불러오는 중...`, 실패/문서 없음 → speechSynthesis ko-KR 폴백).
 
+### `bible_recipe_meta/appendix` — 부록(오리엔테이션 · 성경 지도 목록)
+```
+{ schemaVersion, source, updatedAt,
+  orientation: { id, title, lede, chapters: [ { id:'ch1'.., no:'01'.., kicker:'p14~17', title, blocks:[…] } ] },
+  maps: [ { id:'map01'..'map09', no, page, title, era, region, scripture, track, lead } ] }
+```
+- `blocks[]` 종류(부록 서랍 공용 렌더러 `blockHtml`): `p{text}` · `h{text}` · `quote{text,ref}` · `list{ordered?,items[]}` · `kv{rows[{k,v}]}` · `books{items[{book,s,m,e}]}`(66권 시작·중간·끝) · `figure{id}` · `route{items[{place,ref,note}]}`(전도여행 경로).
+- 서랍을 처음 열 때(`openDrawer`)만 `ensureAppendix()`가 이 문서를 읽는다 — 인증 전 Firestore 요청 0건 유지. 잠그기(`lockNow`)·프로필 전환 때 `closeDrawer()` + `clearAppendixCache()`로 내용과 캐시를 비운다.
+
+### `bible_recipe_maps/map01..map09` — 부록 성경 지도 9장 (p614~622)
+```
+{ id, no, page, title, lead, meta:[{k,v}], blocks:[…],
+  images:[ { id:'map01_img', w, h, caption, alt, note, data:'data:image/webp;base64,…', bytes, sha256 } ] }
+```
+- 각 페이지의 지도만 크롭해 WebP(가로 1400px, 품질 82, 장당 85~230KB)로 담는다. map06(p619)은 지도가 두 개라 `map06_img1`(요나의 사역)·`map06_img2`(성경 속 일곱 번의 무대) 두 장이고, map07~09(p620~622)는 본문에서 옮긴 여정이 `route` 블록으로 들어간다.
+- 지도 figure도 레시피와 같은 `.figure-frame` + `data-zoom` 구조라 `markScanImgs('#d-content')`가 흰 배경 스캔 지도를 `.img-scan`으로 자동 분류하고, 탭하면 `openImgModal(id, doc)`로 기존 확대 모달(핀치·드래그·더블탭·휠)이 열린다.
+- 1문서 1MB 제한 → 지도는 문서 하나에 한 장(또는 map06만 두 장, 약 240KB)씩 나눠 둔다.
+
 ## 3. 새 레시피 추가 절차
 1. 원본 PDF(`downloads/성경통독레시피_원본/성경통독레시피_1_통트랙1-4_p1-335.pdf`, p1~335 유효본)에서 해당 페이지를 PyMuPDF로 렌더 → `read_file`로 **직접 눈으로 판독**(PDF OCR 레이어는 깨져 있어 사용 불가).
 2. 요약(2분 컷 5줄 + 핵심 포인트 3~5 + 십자가 요약)과 전체 본문(모든 소제목·본문·사이드바 용어·여백 필기)을 위 스키마로 작성.
@@ -86,4 +104,5 @@
 - 읽어주기: `collectTtsText()`가 `[data-tts]` 요소를 모아 `chunkText()` → SpeechSynthesis(ko-KR).
 - 확대: `openImgModal()` (핀치·드래그·더블탭·휠).
 - 진행 저장: `toggleDone()`, `saveMemo()` → `fsCommit(DOC_PROGRESS, …)`.
+- 부록 서랍: 홈·목차 상단 `.ref-bar`(`#ref-orient` / `#ref-maps`) → `openDrawer(tab)` → `#drawer`(전체 화면, z 70). 상태 `state.appendix`·`state.maps{}`·`state.drawer{open,tab,mapId,err,mapErr}`. `renderDrawer()` → 오리엔테이션 `orientationHtml()` 또는 지도 목록 `mapsListHtml()` → 지도 상세 `renderMapDetail(id)`(`ensureMap`로 `bible_recipe_maps/mapNN` 지연 로드). `d-back`은 상세→목록→닫기, 탭 `.d-tab[data-dtab]` 전환, Esc도 같은 우선순위. `openImgModal(imgId, doc)`의 둘째 인자로 지도 문서를 넘긴다(없으면 `state.current`).
 - 자동 최신화: `checkForUpdate()` (30s 쿨다운, sessionStorage 가드, `?v=<serverVer>` replace).

@@ -24,6 +24,8 @@
 | `bible_recipe_audio/r01_summary_meta`, `r01_summary_0..4` | 01 요약 낭독 MP3(2.13MB) base64 650KB 청크 5개 + meta(`count, mime, totalBytes, sha256`). 🔈 재생 시에만 병렬 GET → Blob URL |
 | `bible_recipe_audio/r01_full_meta`, `r01_full_0..19` | 01 전체 낭독 MP3(9.72MB) base64 650KB 청크 20개 + meta |
 | `bible_recipe_items/r01` | 레시피 1(원역사 · 창 1~11 · p32~39): `summary`, `overview`, `sections[1..7]`, `cross.stages[To/The/From]`, `images[]`(WebP data URL + 캡션·설명) |
+| `bible_recipe_meta/appendix` | 부록 — `orientation`(성경통독 오리엔테이션 p14~31: 4개 장 `chapters[].blocks[]` — p·h·quote·list·kv·books(66권) ) + `maps[]`(성경 지도 9장 목록: `id, no, page, title, era, region, scripture, track, lead`). 서랍을 처음 열 때만 읽는다(PIN/Face ID 해제 후). |
+| `bible_recipe_maps/map01..map09` | 부록 성경 지도 9장(p614~622) 상세: `title, lead, meta[], blocks[]`(p·h·list·figure·route), `images[]`(WebP data URL, 가로 1400px · 85~230KB — map06은 두 장). |
 
 - 1문서 1MB 제한 → 현재 r01은 본문 포함 약 364KB. 이미지는 WebP·가로 최대 960px·품질 80·장당 ~40~80KB.
 - 이미지 위치: `sections[i].images[].afterParagraph`, `overview.imageId`, `cross.imageId`.
@@ -31,6 +33,7 @@
 ## 앱 구성
 
 - **📖 오늘**: 전체 통독 진도 바(N / 52 완료 · %), 최신 업로드 레시피 카드(제목·성경 범위·한 줄·Before→After 2열 카드·바로 읽기), 다음 레시피, Face ID 잠금 토글, 잠그기.
+- **부록 바(홈·목차 공통 상단)**: 1px 테두리 버튼 `오리엔테이션` · `성경 지도` → 전체 화면 서랍 뷰어. 오리엔테이션은 차례·4개 장(성경통독이란? / 10분에 성경 전체 이야기 / 66권 권별 시작과 끝 / 7개 통트랙 개요), 성경 지도는 9장 목록 → 상세(메타·설명·지도 이미지·바울 전도여행 경로). 지도는 탭하면 기존 확대 모달(핀치·드래그·휠)로 열리고, 흰 종이 스캔 지도는 다크모드에서 `.img-scan` 자동 반전. 잠그면 서랍이 닫히고 부록 캐시를 비운다.
 - **🗂️ 목차**: 7개 통트랙 52개 레시피. 업로드된 것만 열리고 나머지는 `업로드 예정`.
 - **뷰어**: `⚡ 핵심 요약`(5장) ↔ `📖 전체 본문`(9장: ① 시작과 끝 도식 + ② 해설 1~7 + ③ 십자가 레시피) · 한 장씩(스와이프/키보드) 또는 `전체 펼치기` · 도트 진행바 `2 / 9` · **다음 카드 미리보기(오른쪽 15px Peek) + `◀ 이전 | 2 / 9 | 다음: ② 해설 1 · 천지 창조 →` 스텝 네비 + `옆으로 밀어서 넘기기 →` 힌트** · 도식 탭 → 확대(핀치·더블탭·휠) · 🔊 읽어주기(ko-KR, 1.0/1.25/1.5x) · ✓ 읽기 완료 · 📝 메모 · **🖍️ 본문 드래그 → 형광펜·메모 저장(4색) → 형광펜 탭 → 메모 팝업(수정/삭제)**.
 - 상단 글자 크기 `작게/보통/크게`, 다크(기본)/라이트 토글.

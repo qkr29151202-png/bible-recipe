@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-0120">
+<meta name="app-version" content="20261225-0210">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1190,6 +1190,79 @@
   .step-nav, .sn-hint { display: none !important; }
   .fs-view-title { margin-top: 18px !important; }
   .fs-view-options { grid-template-columns: 1fr 1fr; }
+
+  /* ============================================================
+     APPENDIX — 오리엔테이션 · 성경 지도 서랍 (미니멀 화이트 / 스페이스 그레이)
+     ============================================================ */
+  .ref-bar { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 16px 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: transparent; }
+  .ref-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 0; background: transparent; text-align: left; color: var(--text); }
+  .ref-btn + .ref-btn { border-left: 1px solid var(--line); }
+  .ref-btn:active { background: var(--fill); }
+  .ref-k { font-size: 9px; font-weight: 600; letter-spacing: .12em; color: var(--faint); }
+  .ref-t { font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
+
+  .drawer { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--ground); animation: drawerUp .22s ease both; }
+  @keyframes drawerUp { from { opacity: .5; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .d-top { flex: 0 0 auto; background: var(--ground); border-bottom: 1px solid var(--line); }
+  .d-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 2px 16px 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .d-tab { height: 36px; font-size: 13px; font-weight: 600; letter-spacing: -.02em; color: var(--faint); background: transparent; }
+  .d-tab + .d-tab { border-left: 1px solid var(--line); }
+  .d-tab[aria-selected="true"] { background: var(--fill); color: var(--text); }
+  .d-x { width: 32px; height: 32px; }
+  .d-scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 18px 20px calc(48px + env(safe-area-inset-bottom)); }
+
+  .d-kicker { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; color: var(--faint); }
+  .d-title { margin: 6px 0 10px; font-size: calc(var(--fs) * 1.85); line-height: 1.12; font-weight: 800; letter-spacing: -.045em; }
+  .d-lede { margin: 0 0 4px; font-size: 13.5px; line-height: 1.75; color: var(--quiet); font-weight: 400; letter-spacing: -.01em; }
+  .d-index { margin: 18px 0 4px; border-top: 1px solid var(--line); }
+  .d-index-item { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 11px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; color: var(--text); }
+  .d-index-item .no { font-family: var(--font-num); font-size: 11px; font-weight: 600; color: var(--accent); width: 20px; flex: 0 0 auto; }
+  .d-index-item .tt { font-size: 13.5px; font-weight: 600; letter-spacing: -.02em; }
+  .d-index-item:active { background: var(--fill); }
+  .d-sec { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .d-sec-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+  .d-sec-no { font-family: var(--font-num); font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: .06em; }
+  .d-sec-title { margin: 0; font-size: calc(var(--fs) * 1.25); font-weight: 800; letter-spacing: -.035em; }
+  .d-sec-kicker { margin-left: auto; font-size: 9.5px; font-weight: 500; color: var(--faint); white-space: nowrap; }
+  .d-h { margin: 20px 0 8px; font-size: calc(var(--fs) * .98); font-weight: 700; letter-spacing: -.025em; }
+  .d-p { margin: 0 0 1em; font-size: var(--fs); line-height: 1.85; letter-spacing: -.012em; }
+  .d-quote { margin: 14px 0 18px; padding: 12px 14px; border-left: 2px solid var(--accent); background: var(--ground-2); font-size: calc(var(--fs) * .93); font-weight: 500; line-height: 1.75; letter-spacing: -.015em; }
+  .d-quote .ref { display: block; margin-top: 6px; font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: .03em; }
+  .d-list { margin: 0 0 1em; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .d-list li { position: relative; padding: 10px 2px 10px 16px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.7; color: var(--text); letter-spacing: -.01em; }
+  .d-list:not(.ordered) li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+  .d-list.ordered { counter-reset: dli; }
+  .d-list.ordered li { padding-left: 26px; counter-increment: dli; }
+  .d-list.ordered li::before { content: counter(dli); position: absolute; left: 0; top: 11px; font-family: var(--font-num); font-size: 11px; font-weight: 600; color: var(--accent); }
+  .d-kv { margin: 2px 0 14px; border-top: 1px solid var(--line); }
+  .d-kv-row { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .d-kv-k { font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: .03em; white-space: nowrap; }
+  .d-kv-v { font-size: 12.5px; line-height: 1.6; color: var(--text); font-weight: 400; word-break: keep-all; }
+  .d-books { border-top: 1px solid var(--line); }
+  .d-book { padding: 11px 2px 12px; border-bottom: 1px solid var(--line); }
+  .d-book-name { font-size: 13.5px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 5px; }
+  .d-book-name .no { font-family: var(--font-num); font-size: 10.5px; font-weight: 600; color: var(--accent); margin-right: 7px; }
+  .d-book-line { display: grid; grid-template-columns: 32px 1fr; gap: 8px; font-size: 12px; line-height: 1.62; color: var(--quiet); }
+  .d-book-line b { font-size: 9.5px; font-weight: 600; color: var(--faint); letter-spacing: .06em; padding-top: 3px; }
+  .d-fin { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 10.5px; font-weight: 500; color: var(--faint); letter-spacing: .04em; }
+  .d-maps { margin-top: 14px; border-top: 1px solid var(--line); }
+  .d-map { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; color: var(--text); }
+  .d-map:active { background: var(--fill); }
+  .d-map-no { font-family: var(--font-num); font-size: 13px; font-weight: 600; color: var(--accent); width: 22px; flex: 0 0 auto; }
+  .d-map-main { flex: 1 1 auto; min-width: 0; display: block; }
+  .d-map-title { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
+  .d-map-sub { display: block; margin-top: 3px; font-size: 10.5px; color: var(--faint); }
+  .d-map-chev { flex: 0 0 auto; color: var(--faint); font-size: 18px; font-weight: 300; }
+  .d-figure { margin: 16px 0 8px; }
+  .d-route { margin: 4px 0 4px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .d-step { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+  .d-step-no { font-family: var(--font-num); font-size: 11px; font-weight: 600; color: var(--accent); padding-top: 2px; }
+  .d-step-place { font-size: 13px; font-weight: 600; letter-spacing: -.02em; }
+  .d-step-ref { margin-left: 6px; font-family: var(--font-num); font-size: 10.5px; font-weight: 500; color: var(--faint); }
+  .d-step-note { margin-top: 3px; font-size: 12px; line-height: 1.65; color: var(--quiet); word-break: keep-all; }
+  .d-loading { padding: 48px 2px; text-align: center; font-size: 12.5px; color: var(--faint); }
+  .d-error { padding: 32px 2px; font-size: 13px; color: var(--quiet); line-height: 1.7; }
+  .d-error button { margin-top: 12px; height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; font-size: 12px; font-weight: 600; color: var(--text); }
 </style>
 </head>
 <body>
@@ -1259,6 +1332,12 @@
   <div id="error-banner" class="error-banner" hidden>
     <span id="error-text">데이터를 불러오지 못했어요.</span>
     <button id="error-retry" type="button">다시 시도</button>
+  </div>
+
+  <!-- 부록 — 오리엔테이션 · 성경 지도 -->
+  <div class="ref-bar" id="ref-bar" role="group" aria-label="부록">
+    <button id="ref-orient" class="ref-btn" type="button"><span class="ref-k">부록 01</span><span class="ref-t">오리엔테이션</span></button>
+    <button id="ref-maps" class="ref-btn" type="button"><span class="ref-k">부록 02</span><span class="ref-t">성경 지도</span></button>
   </div>
 
   <!-- 오늘 -->
@@ -1374,6 +1453,25 @@
   </div>
 </div>
 
+<!-- ============ APPENDIX DRAWER (오리엔테이션 · 성경 지도) ============ -->
+<div id="drawer" class="drawer" hidden>
+  <div class="d-top">
+    <div class="v-head">
+      <button id="d-back" class="v-back" type="button" aria-label="부록 닫기">‹</button>
+      <div class="v-title-wrap">
+        <div class="v-title" id="d-title">오리엔테이션</div>
+        <div class="v-sub" id="d-sub">성경통독 레시피 · 부록</div>
+      </div>
+      <div class="v-head-actions"><button id="d-close" class="v-head-btn d-x" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    </div>
+    <div class="d-tabs" role="tablist" aria-label="부록">
+      <button id="d-tab-orient" class="d-tab" type="button" role="tab" aria-selected="true" data-dtab="orient">오리엔테이션</button>
+      <button id="d-tab-maps" class="d-tab" type="button" role="tab" aria-selected="false" data-dtab="maps">성경 지도</button>
+    </div>
+  </div>
+  <div class="d-scroll" id="d-scroll"><div id="d-content"></div></div>
+</div>
+
 <!-- ============ IMAGE ZOOM MODAL ============ -->
 <div id="img-modal" class="img-modal" hidden>
   <div class="im-top">
@@ -1468,6 +1566,8 @@
   var DOC_PROGRESS = 'bible_recipe_meta/progress';        // 도협(기존 기록 그대로)
   var DOC_PROGRESS_WIFE = 'bible_recipe_meta/progress_wife'; // 아내(?user=wife) 전용 진도·형광펜·메모
   var ITEM_PATH = 'bible_recipe_items/';
+  var DOC_APPENDIX = 'bible_recipe_meta/appendix';   // 오리엔테이션 + 성경 지도 목록
+  var MAP_PATH = 'bible_recipe_maps/';               // 성경 지도 9장 상세 문서 (map01..map09)
 
   /* PIN 0523 — 앱 코드에는 salt+해시만 둔다(평문 없음). 통과 전에는 Firestore 요청 0건. */
   var PIN_SALT = 'bible-recipe-v1';
@@ -1494,6 +1594,10 @@
     catalog: null,
     progress: null,
     items: {},
+    appendix: null,
+    appendixBusy: null,
+    maps: {},
+    drawer: { open: false, tab: 'orient', mapId: null, err: false, mapErr: null },
     current: null,
     tab: 'today',
     viewerOpen: false,
@@ -1985,6 +2089,8 @@
   function lockNow() {
     stopTtsAndClose();
     closeImgModal();
+    closeDrawer();
+    clearAppendixCache();
     $('memo-modal').hidden = true;
     $('fs-modal').hidden = true;
     hideHlUi();
@@ -2044,6 +2150,8 @@
     }
     stopTtsAndClose();
     closeImgModal();
+    closeDrawer();
+    clearAppendixCache();
     $('memo-modal').hidden = true;
     $('fs-modal').hidden = true;
     hideHlUi();
@@ -2098,6 +2206,209 @@
   }
   function hlColorClass(c) {
     return c === 'pink' ? 'hl-pink' : c === 'green' ? 'hl-green' : c === 'blue' ? 'hl-blue' : 'hl-yellow';
+  }
+
+  /* ============================================================
+     부록 — 오리엔테이션 · 성경 지도 서랍
+     PIN / Face ID 잠금 해제 후에만 Firestore 에서 읽는다. 잠그면 캐시를 비운다.
+     ============================================================ */
+  function ensureAppendix() {
+    if (state.appendix) return Promise.resolve(state.appendix);
+    if (state.appendixBusy) return state.appendixBusy;
+    state.appendixBusy = fsGet(DOC_APPENDIX).then(function (doc) {
+      state.appendixBusy = null;
+      if (!doc) throw new Error('appendix missing');
+      state.appendix = doc.data;
+      return state.appendix;
+    }).catch(function (e) { state.appendixBusy = null; throw e; });
+    return state.appendixBusy;
+  }
+  function ensureMap(id) {
+    if (state.maps[id]) return Promise.resolve(state.maps[id]);
+    return fsGet(MAP_PATH + id).then(function (doc) {
+      if (!doc) throw new Error('map missing: ' + id);
+      state.maps[id] = doc.data;
+      return doc.data;
+    });
+  }
+  function clearAppendixCache() {
+    state.appendix = null;
+    state.appendixBusy = null;
+    state.maps = {};
+    state.drawer.err = false;
+    state.drawer.mapErr = null;
+  }
+  function openDrawer(tab) {
+    if (!state.authed) return;
+    stopTtsAndClose();
+    hideHlUi();
+    state.drawer.open = true;
+    state.drawer.tab = tab === 'maps' ? 'maps' : 'orient';
+    state.drawer.mapId = null;
+    state.drawer.err = false;
+    state.drawer.mapErr = null;
+    $('drawer').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    updateDrawerChrome();
+    renderDrawer();
+  }
+  function closeDrawer() {
+    if (!state.drawer.open && $('drawer').hidden) return;
+    state.drawer.open = false;
+    state.drawer.mapId = null;
+    $('drawer').hidden = true;
+    $('d-content').innerHTML = '';
+    document.documentElement.style.overflow = state.viewerOpen ? 'hidden' : '';
+  }
+  function updateDrawerChrome() {
+    var d = state.drawer;
+    qsa('.d-tab').forEach(function (b) {
+      var on = b.getAttribute('data-dtab') === d.tab;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var t = $('d-title'), s = $('d-sub');
+    if (d.tab === 'maps') {
+      var m = d.mapId && state.maps[d.mapId];
+      if (m) { t.textContent = m.title; s.textContent = '성경 지도 ' + pad2(m.no) + ' · p' + m.page; }
+      else { t.textContent = '성경 지도'; s.textContent = '부록 · p614~622'; }
+    } else {
+      t.textContent = '오리엔테이션';
+      s.textContent = '성경통독 레시피 · p14~31';
+    }
+    $('d-back').setAttribute('aria-label', d.mapId ? '성경 지도 목록으로' : '부록 닫기');
+  }
+  function blockHtml(b, doc) {
+    if (!b) return '';
+    var t = b.t || b.type;
+    if (t === 'p') return '<p class="d-p">' + esc(b.text) + '</p>';
+    if (t === 'h') return '<h3 class="d-h">' + esc(b.text) + '</h3>';
+    if (t === 'quote') return '<blockquote class="d-quote">' + esc(b.text) + (b.ref ? '<span class="ref">' + esc(b.ref) + '</span>' : '') + '</blockquote>';
+    if (t === 'list') {
+      var h = '<ol class="d-list' + (b.ordered ? ' ordered' : '') + '">';
+      (b.items || []).forEach(function (it) { h += '<li>' + esc(it) + '</li>'; });
+      return h + '</ol>';
+    }
+    if (t === 'kv') {
+      var rows = '';
+      (b.rows || []).forEach(function (r) {
+        rows += '<div class="d-kv-row"><span class="d-kv-k">' + esc(r.k) + '</span><span class="d-kv-v">' + esc(r.v) + '</span></div>';
+      });
+      return '<div class="d-kv">' + rows + '</div>';
+    }
+    if (t === 'books') {
+      var out = '<div class="d-books">';
+      (b.items || []).forEach(function (bk, i) {
+        out += '<div class="d-book"><div class="d-book-name"><span class="no">' + pad2(i + 1) + '</span>' + esc(bk.book) + '</div>' +
+          '<div class="d-book-line"><b>시작</b><span>' + esc(bk.s) + '</span></div>' +
+          '<div class="d-book-line"><b>중간</b><span>' + esc(bk.m) + '</span></div>' +
+          '<div class="d-book-line"><b>끝</b><span>' + esc(bk.e) + '</span></div></div>';
+      });
+      return out + '</div>';
+    }
+    if (t === 'route') {
+      var r = '<ol class="d-route">';
+      (b.items || []).forEach(function (st, i) {
+        r += '<li class="d-step"><span class="d-step-no">' + pad2(i + 1) + '</span><div class="d-step-main">' +
+          '<div class="d-step-place">' + esc(st.place) + (st.ref ? '<span class="d-step-ref">' + esc(st.ref) + '</span>' : '') + '</div>' +
+          (st.note ? '<div class="d-step-note">' + esc(st.note) + '</div>' : '') + '</div></li>';
+      });
+      return r + '</ol>';
+    }
+    if (t === 'figure') {
+      if (!doc) return '';
+      var im = findImage(doc, b.id);
+      if (!im) return '';
+      return '<figure class="figure d-figure"><div class="figure-frame"><img src="' + esc(im.data) + '" alt="' + esc(im.alt || im.caption || '') + '" data-zoom="' + esc(im.id) + '"></div>' +
+        (im.caption ? '<div class="figure-cap">' + esc(im.caption) + '</div>' : '') +
+        (im.note ? '<div class="figure-note">' + esc(im.note) + '</div>' : '') + '</figure>';
+    }
+    return '';
+  }
+  function orientationHtml(app) {
+    var o = app.orientation || {};
+    var h = '<div class="d-hero"><div class="d-kicker">' + esc(app.source || '성경통독 레시피 · p14~31') + '</div>' +
+      '<h1 class="d-title">' + esc(o.title || '성경통독 오리엔테이션') + '</h1>' +
+      (o.lede ? '<p class="d-lede">' + esc(o.lede) + '</p>' : '') + '</div>';
+    h += '<nav class="d-index" aria-label="오리엔테이션 차례">';
+    (o.chapters || []).forEach(function (ch) {
+      h += '<button type="button" class="d-index-item" data-goto="' + esc(ch.id) + '"><span class="no">' + esc(ch.no) + '</span><span class="tt">' + esc(ch.title) + '</span></button>';
+    });
+    h += '</nav>';
+    (o.chapters || []).forEach(function (ch) {
+      h += '<section class="d-sec" id="dsec-' + esc(ch.id) + '">' +
+        '<div class="d-sec-head"><span class="d-sec-no">' + esc(ch.no) + '</span><h2 class="d-sec-title">' + esc(ch.title) + '</h2>' +
+        (ch.kicker ? '<span class="d-sec-kicker">' + esc(ch.kicker) + '</span>' : '') + '</div>';
+      (ch.blocks || []).forEach(function (b) { h += blockHtml(b, null); });
+      h += '</section>';
+    });
+    h += '<div class="d-fin">성경통독 레시피 · p14~31 · 오리엔테이션</div>';
+    return h;
+  }
+  function mapsListHtml(app) {
+    var maps = app.maps || [];
+    var h = '<div class="d-kicker">부록 · 성경 지도</div><h1 class="d-title">성경 지도 9장</h1>' +
+      '<p class="d-lede">《성경통독 레시피》 부록의 지도 9장(p614~622)입니다. 지도를 누르면 크게 확대해 볼 수 있어요.</p>' +
+      '<div class="d-maps">';
+    maps.forEach(function (m) {
+      h += '<button type="button" class="d-map" data-map="' + esc(m.id) + '">' +
+        '<span class="d-map-no">' + pad2(m.no) + '</span>' +
+        '<span class="d-map-main"><span class="d-map-title">' + esc(m.title) + '</span>' +
+        '<span class="d-map-sub">' + esc((m.scripture ? m.scripture + ' · ' : '') + 'p' + m.page + (m.track ? ' · ' + m.track : '')) + '</span></span>' +
+        '<span class="d-map-chev" aria-hidden="true">›</span></button>';
+    });
+    return h + '</div>';
+  }
+  function renderMapDetail(id) {
+    var c = $('d-content'), d = state.drawer;
+    if (!state.maps[id]) {
+      if (d.mapErr === id) {
+        c.innerHTML = '<div class="d-error">지도를 불러오지 못했어요.<br><button type="button" id="d-retry">다시 시도</button></div>';
+        return;
+      }
+      c.innerHTML = '<div class="d-loading">불러오는 중…</div>';
+      ensureMap(id).then(function () {
+        if (state.drawer.open && state.drawer.tab === 'maps' && state.drawer.mapId === id) renderDrawer();
+      }).catch(function () {
+        d.mapErr = id;
+        if (state.drawer.open && state.drawer.mapId === id) renderDrawer();
+      });
+      return;
+    }
+    var m = state.maps[id];
+    updateDrawerChrome();
+    var h = '<div class="d-kicker">성경 지도 ' + pad2(m.no) + ' · p' + esc(m.page) + '</div>' +
+      '<h1 class="d-title">' + esc(m.title) + '</h1>' + (m.lead ? '<p class="d-lede">' + esc(m.lead) + '</p>' : '');
+    var rows = '';
+    (m.meta || []).forEach(function (r) {
+      rows += '<div class="d-kv-row"><span class="d-kv-k">' + esc(r.k) + '</span><span class="d-kv-v">' + esc(r.v) + '</span></div>';
+    });
+    if (rows) h += '<div class="d-kv" style="margin-top:14px">' + rows + '</div>';
+    (m.blocks || []).forEach(function (b) { h += blockHtml(b, m); });
+    c.innerHTML = h;
+    markScanImgs('#d-content');
+  }
+  function renderDrawer() {
+    var d = state.drawer, c = $('d-content');
+    updateDrawerChrome();
+    if (d.tab === 'maps' && d.mapId) { renderMapDetail(d.mapId); return; }
+    if (!state.appendix) {
+      if (d.err) {
+        c.innerHTML = '<div class="d-error">' + (d.tab === 'maps' ? '성경 지도' : '오리엔테이션') + '를 불러오지 못했어요.<br><button type="button" id="d-retry">다시 시도</button></div>';
+        return;
+      }
+      c.innerHTML = '<div class="d-loading">불러오는 중…</div>';
+      ensureAppendix().then(function () {
+        if (state.drawer.open) renderDrawer();
+      }).catch(function () {
+        state.drawer.err = true;
+        if (state.drawer.open) renderDrawer();
+      });
+      return;
+    }
+    d.err = false;
+    c.innerHTML = d.tab === 'maps' ? mapsListHtml(state.appendix) : orientationHtml(state.appendix);
+    $('d-scroll').scrollTop = 0;
+    markScanImgs('#d-content');
   }
 
   /* ============================================================
@@ -2336,8 +2647,8 @@
     updateMemoDot();
   }
   // 흰 종이 스캔 도식(밝은 픽셀 비중이 큰 이미지)만 다크 모드에서 반전 대상으로 표시
-  function markScanImgs() {
-    qsa('#v-content .figure-frame img').forEach(function (el) {
+  function markScanImgs(rootSel) {
+    qsa((rootSel || '#v-content') + ' .figure-frame img').forEach(function (el) {
       if (el.getAttribute('data-scan-checked')) return;
       el.setAttribute('data-scan-checked', '1');
       var check = function () {
@@ -3511,13 +3822,13 @@
     applyZoom();
   }
   function zoomBy(delta) { zoomSet(state.zoom.scale + delta); }
-  function openImgModal(imgId) {
-    var it = state.current;
+  function openImgModal(imgId, doc) {
+    var it = doc || state.current;
     var img = findImage(it, imgId);
     if (!img) return;
     $('im-img').src = img.data;
     $('im-img').alt = img.alt || img.caption || '';
-    var srcImg = document.querySelector('#v-content img[data-zoom="' + imgId + '"]');
+    var srcImg = document.querySelector('#v-content img[data-zoom="' + imgId + '"], #d-content img[data-zoom="' + imgId + '"]');
     $('im-img').classList.toggle('img-scan', !!(srcImg && srcImg.classList.contains('img-scan')));
     $('im-cap').textContent = img.caption || '도식';
     state.zoom.scale = 1; state.zoom.tx = 0; state.zoom.ty = 0; state.zoom.drag = null; state.zoom.pinch = null;
@@ -3763,6 +4074,56 @@
       if (b) openRecipe(b.getAttribute('data-id'));
     });
 
+    // 부록 — 오리엔테이션 · 성경 지도 서랍
+    $('ref-orient').addEventListener('click', function () { openDrawer('orient'); });
+    $('ref-maps').addEventListener('click', function () { openDrawer('maps'); });
+    $('d-close').addEventListener('click', function () { closeDrawer(); });
+    $('d-back').addEventListener('click', function () {
+      if (state.drawer.mapId) { state.drawer.mapId = null; state.drawer.mapErr = null; renderDrawer(); }
+      else closeDrawer();
+    });
+    qsa('.d-tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var tab = b.getAttribute('data-dtab') === 'maps' ? 'maps' : 'orient';
+        if (state.drawer.tab === tab && !state.drawer.mapId) return;
+        state.drawer.tab = tab;
+        state.drawer.mapId = null;
+        state.drawer.err = false;
+        state.drawer.mapErr = null;
+        updateDrawerChrome();
+        renderDrawer();
+      });
+    });
+    $('d-content').addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-zoom]') : null;
+      if (t) {
+        var src = (state.drawer.tab === 'maps' && state.drawer.mapId) ? state.maps[state.drawer.mapId] : null;
+        openImgModal(t.getAttribute('data-zoom'), src);
+        return;
+      }
+      var m = e.target.closest ? e.target.closest('[data-map]') : null;
+      if (m) {
+        state.drawer.mapId = m.getAttribute('data-map');
+        state.drawer.mapErr = null;
+        updateDrawerChrome();
+        renderDrawer();
+        try { $('d-scroll').scrollTop = 0; } catch (err) {}
+        return;
+      }
+      var g = e.target.closest ? e.target.closest('[data-goto]') : null;
+      if (g) {
+        var el = $('dsec-' + g.getAttribute('data-goto'));
+        var sc = $('d-scroll');
+        if (el && sc) {
+          var top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 8;
+          try { sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } catch (err) { sc.scrollTop = Math.max(0, top); }
+        }
+        return;
+      }
+      var r = e.target.closest ? e.target.closest('#d-retry') : null;
+      if (r) { state.drawer.err = false; state.drawer.mapErr = null; renderDrawer(); }
+    });
+
     // 뷰어 상단
     $('v-back').addEventListener('click', function () { closeViewer(); });
     $('v-seg-summary').addEventListener('click', function () { setMode('summary'); });
@@ -3921,6 +4282,11 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!$('img-modal').hidden) { closeImgModal(); return; }
+        if (!$('drawer').hidden) {
+          if (state.drawer.mapId) { state.drawer.mapId = null; state.drawer.mapErr = null; renderDrawer(); }
+          else closeDrawer();
+          return;
+        }
         if (!$('hl-modal').hidden) { closeHlModal(); return; }
         if (!$('memo-modal').hidden) { $('memo-modal').hidden = true; return; }
         if (!$('fs-modal').hidden) { $('fs-modal').hidden = true; return; }
