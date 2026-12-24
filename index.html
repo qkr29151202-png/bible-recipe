@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-0220">
+<meta name="app-version" content="20261225-0240">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -188,9 +188,6 @@
   }
   .faceid-btn:disabled { opacity: .5; }
   .lock-foot { margin-top: 18px; font-size: 11.5px; font-weight: 700; color: var(--faint); letter-spacing: .04em; }
-  .lock-user { display: inline-flex; gap: 0; padding: 2px; margin: -8px 0 14px; border: 1px solid var(--line); border-radius: 10px; background: transparent; }
-  .lock-user button { height: 30px; min-width: 60px; padding: 0 14px; border: 0; border-radius: 7px; background: transparent; color: var(--quiet); font-size: 12px; font-weight: 700; letter-spacing: .02em; font-family: inherit; cursor: pointer; }
-  .lock-user button[aria-pressed="true"] { background: var(--text); color: var(--ground); }
 
   /* ============================================================
      APP SHELL
@@ -215,9 +212,6 @@
   .brand-name { font-size: 16.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
   .brand-sub { font-size: 10px; font-weight: 700; color: var(--faint); letter-spacing: .04em; white-space: nowrap; }
   .top-actions { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
-  .profile-chip { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--quiet); font-size: 10.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; font-family: inherit; cursor: pointer; }
-  .profile-chip.wife { border-color: var(--accent-line); color: var(--accent); }
-  .profile-chip:active { opacity: .65; }
   .fs-seg {
     display: flex; background: var(--fill); border-radius: 11px; padding: 2px; gap: 1px;
   }
@@ -590,6 +584,7 @@
   .v-ico-btn { position: relative; width: 44px; height: 46px; border-radius: 14px; background: var(--fill); display: flex; align-items: center; justify-content: center; font-size: 17px; flex: 0 0 auto; }
   .v-ico-btn .dotmark { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
   .v-ico-btn.active { background: var(--accent-soft); }
+  .v-ico-btn[disabled] { opacity: .35; pointer-events: none; }
 
   /* ---------- highlight (형광펜) ---------- */
   :root {
@@ -1284,10 +1279,6 @@
     <h1 class="lock-title">통<b>성경</b></h1>
     <div class="lock-kicker">성경통독 레시피 52 · 하나님의 맛있는 레시피</div>
     <p class="lock-sub" id="lock-sub">도협 전용 · PIN을 입력하면 열려요</p>
-    <div class="lock-user" id="lock-user" role="group" aria-label="사용자 선택">
-      <button type="button" data-user="dohyeob" aria-pressed="true">도협</button>
-      <button type="button" data-user="wife" aria-pressed="false">아내</button>
-    </div>
     <div class="lock-card">
       <form id="lock-form" autocomplete="off" novalidate>
         <label class="pin-label" for="pin-input" id="pin-label">도협 PIN 4자리</label>
@@ -1322,7 +1313,6 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="profile-chip" class="profile-chip" type="button" aria-label="프로필 전환">도협</button>
       <div class="fs-seg" id="fs-seg" role="group" aria-label="글자 크기">
         <button type="button" data-fs="sm" aria-pressed="false">작게</button>
         <button type="button" data-fs="md" aria-pressed="true">보통</button>
@@ -1573,15 +1563,16 @@
   var DOC_APPENDIX = 'bible_recipe_meta/appendix';   // 오리엔테이션 + 성경 지도 목록
   var MAP_PATH = 'bible_recipe_maps/';               // 성경 지도 9장 상세 문서 (map01..map09)
 
-  /* PIN 0523 — 앱 코드에는 salt+해시만 둔다(평문 없음). 통과 전에는 Firestore 요청 0건. */
+  /* PIN — 앱 코드에는 salt+해시만 둔다(평문 없음). 통과 전에는 Firestore 요청 0건.
+     도협(기본 URL)은 PIN_HASH, 아내(?user=wife)는 PIN_HASH_WIFE 만 통과한다 — 서로의 PIN은 통하지 않는다. */
   var PIN_SALT = 'bible-recipe-v1';
-  var PIN_HASH = 'dbf8db2445b41e48e9158efd94292bfcb3c80c772a756202ecf4c780accc8120';
+  var PIN_HASH = 'dbf8db2445b41e48e9158efd94292bfcb3c80c772a756202ecf4c780accc8120';      // 도협
+  var PIN_HASH_WIFE = '07a9db96041feb4faa775b51d40a8359f29308b1d3046028d0363973ab4fff2e'; // 아내
 
   var LS_THEME = 'bible_recipe_theme_v1';
   var LS_FS = 'bible_recipe_fontsize_v1';
   var LS_FAIL = 'bible_recipe_pin_fail_v1';
   var LS_WEBAUTHN = 'bible_recipe_webauthn_v1';
-  var LS_USER = 'bible_recipe_user_v1';
   var VER_RELOAD_KEY = 'bible_recipe_ver_reload_v1';
   var VER_COOLDOWN_MS = 30000;
   var MAX_FAILS = 5;
@@ -1612,9 +1603,11 @@
     verLastCheck: 0,
     verChecking: false,
     toastTimer: null,
-    tts: { active: false, paused: false, loading: false, rate: 1, index: 0, chunks: [], utter: null, kind: null, audio: null, url: '', seeking: false, chapterIdx: -1, pendingSeek: 0, suppressUntil: 0 },
+    tts: { active: false, paused: false, loading: false, rate: 1, index: 0, chunks: [], utter: null, kind: null, audio: null, url: '', seeking: false, chapterIdx: -1, pendingSeek: 0, suppressUntil: 0, lastBookmarkSec: 0 },
     zoom: { scale: 1, tx: 0, ty: 0, drag: null, pinch: null, lastTap: 0 },
-    hl: { pending: null, editing: null, color: 'yellow', barHoldUntil: 0, selTimer: null }
+    hl: { pending: null, editing: null, color: 'yellow', barHoldUntil: 0, selTimer: null },
+    bookmarkTimer: null,
+    bookmarkDirty: false
   };
 
   /* ============================================================
@@ -1633,48 +1626,30 @@
 
   /* ============================================================
      프로필 (도협 / 아내) — 진도·형광펜·메모 문서를 분리한다.
-     ?user=wife 로 열면 아내 프로필, 그 외는 도협(기본값).
+     기본 URL 은 도협, ?user=wife 로 열었을 때만 아내다. 앱 안에 프로필 전환 경로는 없다.
      ============================================================ */
   function normalizeUser(u) { return u === 'wife' ? 'wife' : 'dohyeob'; }
-  function writeUserPref(u) { try { localStorage.setItem(LS_USER, u); } catch (e) {} }
   function readUserPref() {
     try {
-      var q = new URLSearchParams(location.search).get('user');
-      if (q === 'wife' || q === 'dohyeob') { writeUserPref(q); return q; }
-      var s = localStorage.getItem(LS_USER);
-      if (s === 'wife' || s === 'dohyeob') return s;
-    } catch (e) {}
-    return 'dohyeob';
-  }
-  function syncUserUrl(u) {
-    try {
-      var url = new URL(location.href);
-      if (u === 'wife') url.searchParams.set('user', 'wife');
-      else url.searchParams.delete('user');
-      history.replaceState(null, '', url.pathname + url.search + url.hash);
-    } catch (e) {}
+      return new URLSearchParams(location.search).get('user') === 'wife' ? 'wife' : 'dohyeob';
+    } catch (e) { return 'dohyeob'; }
   }
   function isWife() { return state.user === 'wife'; }
   function userLabel(u) { return normalizeUser(u || state.user) === 'wife' ? '아내' : '도협'; }
   function progressDocPath() { return isWife() ? DOC_PROGRESS_WIFE : DOC_PROGRESS; }
   function faceIdStorageKey() { return isWife() ? LS_WEBAUTHN + '_wife' : LS_WEBAUTHN; }
+  function pinHashFor() { return isWife() ? PIN_HASH_WIFE : PIN_HASH; }
+  function failStorageKey() { return isWife() ? LS_FAIL + '_wife' : LS_FAIL; }
   function updateProfileUI() {
     var u = state.user, lbl = userLabel(u);
-    qsa('#lock-user button').forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-user') === u ? 'true' : 'false');
-    });
     var sub = $('lock-sub');
     if (sub) sub.textContent = lbl + ' 전용 · PIN을 입력하면 열려요';
     var pl = $('pin-label');
     if (pl) pl.textContent = lbl + ' PIN 4자리';
     var foot = $('lock-foot');
     if (foot) foot.textContent = (u === 'wife' ? '아내님' : '도협님') + ' 전용 · 통성경';
-    var chip = $('profile-chip');
-    if (chip) {
-      chip.textContent = lbl;
-      chip.classList.toggle('wife', u === 'wife');
-      chip.setAttribute('aria-label', '현재 ' + lbl + ' 프로필 · 탭하면 ' + (u === 'wife' ? '도협' : '아내') + '로 전환');
-    }
+    var lock = $('lock-screen');
+    if (lock) lock.setAttribute('data-user', u);
   }
 
   function showToast(text) {
@@ -2001,15 +1976,15 @@
      ============================================================ */
   function readFailState() {
     try {
-      var s = JSON.parse(localStorage.getItem(LS_FAIL) || '{}') || {};
+      var s = JSON.parse(localStorage.getItem(failStorageKey()) || '{}') || {};
       var fails = Number(s.fails) || 0;
       var until = Number(s.until) || 0;
       if (until && Date.now() >= until) { fails = 0; until = 0; }
       return { fails: fails, until: until };
     } catch (e) { return { fails: 0, until: 0 }; }
   }
-  function writeFailState(s) { try { localStorage.setItem(LS_FAIL, JSON.stringify(s)); } catch (e) {} }
-  function clearFailState() { try { localStorage.removeItem(LS_FAIL); } catch (e) {} }
+  function writeFailState(s) { try { localStorage.setItem(failStorageKey(), JSON.stringify(s)); } catch (e) {} }
+  function clearFailState() { try { localStorage.removeItem(failStorageKey()); } catch (e) {} }
   function lockRemainingSec() {
     var s = readFailState();
     return s.until ? Math.max(0, Math.ceil((s.until - Date.now()) / 1000)) : 0;
@@ -2074,7 +2049,7 @@
     $('pin-error').textContent = '';
     setBusy(true);
     hashPin(pin, PIN_SALT).then(function (h) {
-      if (h !== PIN_HASH) {
+      if (h !== pinHashFor()) {
         setBusy(false);
         onPinFail();
         return;
@@ -2099,6 +2074,8 @@
     $('fs-modal').hidden = true;
     hideHlUi();
     closeViewer(true);
+    if (state.bookmarkTimer) { clearTimeout(state.bookmarkTimer); state.bookmarkTimer = null; }
+    flushBookmark();
     state.authed = false;
     $('app-screen').hidden = true;
     $('lock-screen').hidden = false;
@@ -2118,6 +2095,7 @@
     if (!p.completed || typeof p.completed !== 'object') p.completed = {};
     if (!p.memos || typeof p.memos !== 'object') p.memos = {};
     if (!p.highlights || typeof p.highlights !== 'object') p.highlights = {};
+    if (!p.bookmarks || typeof p.bookmarks !== 'object') p.bookmarks = {};
     return p;
   }
   function loadProgress() {
@@ -2133,40 +2111,6 @@
       var latest = latestUploaded();
       if (!latest) return null;
       return ensureItem(latest.id).catch(function (e) { throw e; });
-    });
-  }
-  // 잠금 화면 토글·홈 상단 배지에서 프로필을 바꿀 때.
-  // 잠긴 상태면 UI만 바꾸고(Firestore 요청 0건), 앱 안이면 그 프로필의 진도 문서를 다시 읽어 갱신한다.
-  function switchProfile(u) {
-    u = normalizeUser(u);
-    if (u === state.user) return;
-    state.user = u;
-    writeUserPref(u);
-    syncUserUrl(u);
-    updateProfileUI();
-    if (!state.authed) {
-      $('pin-input').value = '';
-      $('pin-error').textContent = '';
-      setFaceIdMsg('');
-      updateFaceIdUI();
-      if (lockRemainingSec() <= 0) { try { $('pin-input').focus(); } catch (e) {} }
-      return;
-    }
-    stopTtsAndClose();
-    closeImgModal();
-    closeDrawer();
-    clearAppendixCache();
-    $('memo-modal').hidden = true;
-    $('fs-modal').hidden = true;
-    hideHlUi();
-    closeViewer(true);
-    updateFaceIdUI();
-    state.progress = normalizeProgress(null);
-    loadProgress().then(function () {
-      if (state.authed) { renderToday(); renderToc(); }
-      showToast(userLabel() + ' 프로필로 전환했어요');
-    }).catch(function () {
-      showToast(userLabel() + ' 프로필을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
   }
   function ensureItem(id) {
@@ -2190,10 +2134,24 @@
     var up = uploadedRecipes();
     return up.length ? up[up.length - 1] : null;
   }
-  function isDone(id) {
+  // N회차: completed[id] = { done: true, count: N, lastDoneAt }. 기존 { done: true } 는 count 1 로 호환.
+  function doneCount(id) {
     var c = (state.progress && state.progress.completed) || {};
     var e = c[id];
-    return !!(e && e.done);
+    if (!e || e.done === false) return 0;
+    var n = Number(e.count) || 0;
+    if (n > 0) return n;
+    return e.done ? 1 : 0;
+  }
+  function isDone(id) { return doneCount(id) > 0; }
+  function bookmarksMap() {
+    if (!state.progress) state.progress = normalizeProgress(null);
+    if (!state.progress.bookmarks || typeof state.progress.bookmarks !== 'object') state.progress.bookmarks = {};
+    return state.progress.bookmarks;
+  }
+  function bookmarkFor(id) {
+    var b = bookmarksMap()[id];
+    return (b && typeof b === 'object') ? b : null;
   }
   function memoText(id) {
     var m = (state.progress && state.progress.memos) || {};
@@ -2483,11 +2441,12 @@
         '<div class="ba-card from"><div class="ba-tag">' + esc(f.tag || 'Before') + '</div><div class="ba-title">' + esc(f.title || '') + '</div><div class="ba-text">' + esc(f.text || '') + '</div></div>' +
         '<div class="ba-arrow">→</div>' +
         '<div class="ba-card to"><div class="ba-tag">' + esc(t.tag || 'After') + '</div><div class="ba-title">' + esc(t.title || '') + '</div><div class="ba-text">' + esc(t.text || '') + '</div></div>';
-      var doneMark = isDone(latest.id) ? '<span class="done-mark">✓ 읽기 완료</span>' : '<span>아직 안 읽음</span>';
+      var dc = doneCount(latest.id);
+      var doneMark = dc > 0 ? '<span class="done-mark">✓ ' + dc + '독 완료</span>' : '<span>아직 안 읽음</span>';
       var memoMark = memoText(latest.id) ? '<span class="dot"></span><span>메모 있음</span>' : '';
       $('hero-meta').innerHTML = '<span>2분 요약</span><span class="dot"></span><span>전체 ' + (it.sections ? it.sections.length + 2 : 9) + '장</span><span class="dot"></span>' + doneMark + memoMark;
     }
-    $('hero-open').innerHTML = isDone(latest.id) ? '<span>다시 읽기</span><span class="arrow">→</span>' : '<span>바로 읽기</span><span class="arrow">→</span>';
+    $('hero-open').innerHTML = doneCount(latest.id) > 0 ? '<span>다시 읽기</span><span class="arrow">→</span>' : '<span>바로 읽기</span><span class="arrow">→</span>';
 
     // 다음 레시피
     var flat = recipes;
@@ -2508,24 +2467,35 @@
   /* ============================================================
      목차 탭
      ============================================================ */
+  // 목차 우측 배지: N회차(doneCount) + 책갈피(page > 0)를 함께 보여 준다.
+  function tocBadge(id) {
+    var c = doneCount(id);
+    var b = bookmarkFor(id);
+    var page = b ? (Number(b.page) || 0) : 0;
+    var total = (b && Number(b.total)) ? Number(b.total) : 9;
+    if (c > 0 && page > 0) return { cls: 'read', text: c + '독 · 읽는 중 ' + (page + 1) + '/' + total };
+    if (c > 0) return { cls: 'done', text: '✓ ' + c + '독 완료' };
+    if (page > 0) return { cls: 'read', text: '읽는 중 ' + (page + 1) + '/' + total };
+    return { cls: 'open', text: '읽기' };
+  }
   function renderToc() {
     var tracks = (state.catalog && state.catalog.tracks) || [];
     var html = '';
     tracks.forEach(function (t) {
-      var doneCount = (t.recipes || []).filter(function (r) { return isDone(r.id); }).length;
+      var doneN = (t.recipes || []).filter(function (r) { return isDone(r.id); }).length;
       html += '<div class="toc-track" data-track="' + t.id + '">';
       html += '<div class="track-head"><span class="track-chip">통트랙 ' + t.id + '</span><span class="track-name">' + esc(t.name) + '</span>' +
         '<span class="track-range">' + esc(t.range || '') + '</span>' +
-        '<span class="track-count">' + doneCount + ' / ' + (t.recipes || []).length + '</span></div>';
+        '<span class="track-count">' + doneN + ' / ' + (t.recipes || []).length + '</span></div>';
       html += '<div class="toc-list">';
       (t.recipes || []).forEach(function (r) {
         if (r.uploaded) {
-          var d = isDone(r.id);
+          var bd = tocBadge(r.id);
           html += '<button class="toc-item" type="button" data-id="' + esc(r.id) + '">' +
             '<span class="ti-no">' + pad2(r.no) + '</span>' +
             '<span class="ti-main"><span class="ti-title">' + esc(r.title) + '</span>' +
             '<span class="ti-sub">' + esc(r.scripture ? r.scripture + ' · ' : '') + 'p' + esc(r.pages) + '</span></span>' +
-            '<span class="ti-badge ' + (d ? 'done' : 'open') + '">' + (d ? '✓ 읽기 완료' : '읽기') + '</span></button>';
+            '<span class="ti-badge ' + bd.cls + '">' + esc(bd.text) + '</span></button>';
         } else {
           html += '<div class="toc-item soon">' +
             '<span class="ti-no">' + pad2(r.no) + '</span>' +
@@ -2545,11 +2515,13 @@
   function openRecipe(id) {
     ensureItem(id).then(function (it) {
       state.current = it;
-      state.viewerOpen = true;
-      state.mode = 'full';
-      state.step = 0;
+      // 자동 책갈피: 저장된 mode 와 page 에서 바로 이어 열린다.
+      var bm = bookmarkFor(id);
+      state.mode = (bm && bm.mode === 'summary') ? 'summary' : 'full';
       state.expanded = false;
       state.animDir = '';
+      state.step = bm ? clamp(Number(bm.page) || 0, 0, Math.max(0, stepDefs().length - 1)) : 0;
+      state.viewerOpen = true;
       hideHlUi();
       $('viewer').hidden = false;
       $('v-scroll').style.overflow = '';
@@ -2649,26 +2621,36 @@
     }
     updateDoneBtn();
     updateMemoDot();
+    updateTtsBtnState();
   }
-  // 흰 종이 스캔 도식(밝은 픽셀 비중이 큰 이미지)만 다크 모드에서 반전 대상으로 표시
+  // 흰 종이 흑백/단색 선화만 다크 모드 반전 대상(.img-scan)으로 표시.
+  // 채도(max-min) 있는 컬러 픽셀 비율이 일정 이상(>12%)이거나 색기 있는 픽셀(tint>12)이 많으면
+  // 컬러 지도·삽화로 보고 절대 반전하지 않는다.
   function markScanImgs(rootSel) {
     qsa((rootSel || '#v-content') + ' .figure-frame img').forEach(function (el) {
       if (el.getAttribute('data-scan-checked')) return;
       el.setAttribute('data-scan-checked', '1');
       var check = function () {
         try {
-          var n = 24;
+          var n = 24, total = n * n;
           var c = document.createElement('canvas');
           c.width = n; c.height = n;
           var g = c.getContext('2d');
           g.drawImage(el, 0, 0, n, n);
           var d = g.getImageData(0, 0, n, n).data;
-          var bright = 0;
+          var bright = 0, color = 0, tint = 0;
           for (var i = 0; i < d.length; i += 4) {
-            var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            var r = d[i], gg = d[i + 1], b = d[i + 2];
+            var chroma = Math.max(r, gg, b) - Math.min(r, gg, b);
+            if (chroma > 28) color++;
+            else if (chroma > 12) tint++;
+            var lum = 0.299 * r + 0.587 * gg + 0.114 * b;
             if (lum > 205) bright++;
           }
-          if (bright / (n * n) > 0.35) el.classList.add('img-scan');
+          var brightR = bright / total, colorR = color / total, tintR = tint / total;
+          if (colorR > 0.12) return;        // 컬러 지도·삽화 — 반전 금지
+          if (tintR > 0.30) return;          // 옅은 색깔 종이/배경도 반전 금지
+          if (brightR > 0.35) el.classList.add('img-scan');
         } catch (e) {}
       };
       if (el.complete && el.naturalWidth) check();
@@ -2725,6 +2707,7 @@
     // 사용자가 직접 넘겼을 때만 오디오를 이 카드의 챕터 시작 시각으로 시크한다.
     if (!isAutoFollowing) seekAudioToStep();
     renderViewer(true);
+    scheduleBookmarkSave();
   }
   function setMode(mode) {
     if (state.mode === mode) return;
@@ -2734,6 +2717,7 @@
     state.animDir = '';
     updateViewerHeader();
     renderViewer(true);
+    scheduleBookmarkSave();
   }
   function toggleExpand() {
     state.expanded = !state.expanded;
@@ -2803,10 +2787,6 @@
         { label: '야곱 가족 애굽으로', date: 'B.C. 1876' },
         { label: '모세 출생', date: 'B.C. 1527' },
         { label: '모세 광야로 도피', date: 'B.C. 1487' }
-      ],
-      notes: [
-        '<b>오늘의 주무대</b> — 세겜 위가 도단(양 치다가 먹을 게 없어서 올라감) · 요셉이 팔려가게 된 장소가 도단 · 야곱의 식구들은 브엘세바에 있었음 · 헤브론에 위치한 가족 묘지',
-        '지금 공간 — 도단, 애굽, 브엘세바, 고센, 가나안 막벨라굴 · 세겜에 요셉이 묻힘(아버지 야곱이 샀었던 땅에)'
       ]
     }
   };
@@ -3056,17 +3036,60 @@
   }
 
   /* ============================================================
+     자동 책갈피 — progress.bookmarks[id] = { mode, page, total, audioSec, updatedAt }
+     모드 변경·페이지 이동·오디오 재생(5초 간격/일시정지/뷰어 닫기)마다 800ms 디바운스로 저장.
+     ============================================================ */
+  function currentBookmarkSnapshot() {
+    var it = state.current;
+    if (!it) return null;
+    var a = state.tts.audio;
+    var audioSec = (state.tts.kind === 'mp3' && a && isFinite(a.currentTime)) ? Math.max(0, Math.floor(a.currentTime || 0)) : 0;
+    return {
+      mode: state.mode === 'summary' ? 'summary' : 'full',
+      page: Math.max(0, Number(state.step) || 0),
+      total: stepDefs().length,
+      audioSec: audioSec,
+      updatedAt: todayIso()
+    };
+  }
+  function applyBookmark(snap, immediate) {
+    var it = state.current;
+    if (!it || !snap || !state.authed) return;
+    var bm = {};
+    Object.keys(bookmarksMap()).forEach(function (k) { bm[k] = bookmarksMap()[k]; });
+    bm[it.id] = snap;
+    state.progress.bookmarks = bm;
+    state.bookmarkDirty = true;
+    if (state.bookmarkTimer) { clearTimeout(state.bookmarkTimer); state.bookmarkTimer = null; }
+    if (immediate) { flushBookmark(); return; }
+    state.bookmarkTimer = setTimeout(function () { state.bookmarkTimer = null; flushBookmark(); }, 800);
+  }
+  function scheduleBookmarkSave() {
+    if (!state.viewerOpen || !state.current || !state.authed) return;
+    applyBookmark(currentBookmarkSnapshot(), false);
+  }
+  function flushBookmark() {
+    if (state.bookmarkTimer) { clearTimeout(state.bookmarkTimer); state.bookmarkTimer = null; }
+    if (!state.bookmarkDirty) return;
+    state.bookmarkDirty = false;
+    fsCommit(progressDocPath(), { bookmarks: bookmarksMap(), updatedAt: todayIso() }, ['bookmarks', 'updatedAt'])
+      .catch(function () { state.bookmarkDirty = true; });
+  }
+
+  /* ============================================================
      완료 체크 · 메모
      ============================================================ */
   function updateDoneBtn() {
     var it = state.current;
     var btn = $('done-btn');
     if (!it) return;
-    var d = isDone(it.id);
-    btn.setAttribute('done', d ? '1' : '0');
-    btn.setAttribute('aria-pressed', d ? 'true' : 'false');
-    btn.setAttribute('aria-label', d ? '읽기 완료됨' : '읽기 완료');
-    btn.setAttribute('title', d ? '읽기 완료됨' : '읽기 완료');
+    var c = doneCount(it.id);
+    btn.setAttribute('done', c > 0 ? '1' : '0');
+    btn.setAttribute('data-count', String(c));
+    btn.setAttribute('aria-pressed', c > 0 ? 'true' : 'false');
+    var lbl = c > 0 ? (c + '독 완료됨 · 누르면 ' + (c + 1) + '독') : '읽기 완료';
+    btn.setAttribute('aria-label', lbl);
+    btn.setAttribute('title', lbl);
   }
   function updateMemoDot() {
     var it = state.current;
@@ -3080,26 +3103,31 @@
   function toggleDone() {
     var it = state.current;
     if (!it) return;
-    var cur = isDone(it.id);
-    var next = !cur;
+    var count = doneCount(it.id) + 1;
+    var nowIso = todayIso();
     var completed = {};
     Object.keys(state.progress.completed || {}).forEach(function (k) {
       completed[k] = state.progress.completed[k];
     });
-    if (next) completed[it.id] = { done: true, at: todayIso() };
-    else delete completed[it.id];
-    var nowIso = todayIso();
+    completed[it.id] = { done: true, count: count, lastDoneAt: nowIso };
+    // 책갈피 page 를 0(1페지)으로 초기화해 다음 회차를 준비한다. 형광펜·메모는 그대로 유지.
+    var bm = {};
+    Object.keys(bookmarksMap()).forEach(function (k) { bm[k] = bookmarksMap()[k]; });
+    bm[it.id] = { mode: state.mode === 'summary' ? 'summary' : 'full', page: 0, total: stepDefs().length, audioSec: 0, updatedAt: nowIso };
+    if (state.bookmarkTimer) { clearTimeout(state.bookmarkTimer); state.bookmarkTimer = null; }
+    state.bookmarkDirty = false;
     var btn = $('done-btn');
     btn.disabled = true;
-    fsCommit(progressDocPath(), { completed: completed, updatedAt: nowIso }, ['completed', 'updatedAt'])
+    fsCommit(progressDocPath(), { completed: completed, bookmarks: bm, updatedAt: nowIso }, ['completed', 'bookmarks', 'updatedAt'])
       .then(function () {
         state.progress.completed = completed;
+        state.progress.bookmarks = bm;
         state.progress.updatedAt = nowIso;
         btn.disabled = false;
         updateDoneBtn();
         renderToday();
         renderToc();
-        showToast(next ? '읽기 완료! 전체 진도에 반영했어요' : '읽기 완료를 해제했어요');
+        showToast(count + '독 완료! 전체 진도에 반영했어요');
       })
       .catch(function () {
         btn.disabled = false;
@@ -3466,13 +3494,26 @@
   var TTS_PLAY_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
   var TTS_PAUSE_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
 
-  function ttsSupported() {
-    return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined');
-  }
   function audioTrackFor(it, mode) {
     if (!it || !it.id) return '';
     var m = AUDIO_TRACKS[it.id];
     return (m && m[mode + 'Key']) || '';
+  }
+  // 성우 오디오가 없는 레시피·모드는 [🔊] 버튼을 disabled + opacity 0.35 로. (기계음 TTS 없음)
+  function updateTtsBtnState() {
+    var tb = $('tts-btn');
+    if (!tb) return;
+    var it = state.current;
+    var hasAudio = !!(it && audioTrackFor(it, state.mode));
+    if (hasAudio) {
+      tb.disabled = false;
+      tb.removeAttribute('aria-disabled');
+      tb.removeAttribute('data-no-audio');
+    } else {
+      tb.disabled = true;
+      tb.setAttribute('aria-disabled', 'true');
+      tb.setAttribute('data-no-audio', '1');
+    }
   }
   function audioChaptersFor(it, mode) {
     if (!it || !it.id) return null;
@@ -3580,51 +3621,16 @@
     var v = $('viewer');
     if (v) v.classList.remove('audio-open');
   }
-  function collectTtsText() {
-    var nodes = qsa('#v-content [data-tts]');
-    return nodes.map(function (n) { return String(n.textContent || '').replace(/\s+/g, ' ').trim(); })
-      .filter(Boolean).join(' ');
-  }
-  function chunkText(text) {
-    var sentences = String(text).replace(/\s+/g, ' ').split(/(?<=[.!?。？！])\s+/);
-    var chunks = [], cur = '';
-    sentences.forEach(function (s) {
-      s = s.trim();
-      if (!s) return;
-      if ((cur + ' ' + s).length > 160 && cur) { chunks.push(cur); cur = s; }
-      else cur = cur ? cur + ' ' + s : s;
-    });
-    if (cur) chunks.push(cur);
-    // 아주 긴 문장은 잘라 담는다
-    var out = [];
-    chunks.forEach(function (c) {
-      while (c.length > 220) { out.push(c.slice(0, 200)); c = c.slice(200); }
-      if (c) out.push(c);
-    });
-    return out;
-  }
-  function ttsStart() {
-    if (!ttsSupported()) { showToast('이 기기에서는 읽어주기를 지원하지 않아요'); return; }
-    stopTtsAndClose(true);
-    var text = collectTtsText();
-    if (!text) { showToast('읽을 내용이 없어요'); return; }
-    state.tts.kind = 'synth';
-    state.tts.chunks = chunkText(text);
-    state.tts.index = 0;
-    state.tts.active = true;
-    state.tts.paused = false;
-    $('tts-label').textContent = '기기 음성으로 읽는 중';
-    openTray();
-    resetAudioBar();
-    ttsNext();
-    updateTtsUI();
-  }
   function startTtsForCurrent() {
     if (state.tts.loading) return;
     var it = state.current;
     var key = audioTrackFor(it, state.mode);
-    if (!key) { ttsStart(); return; }
+    if (!key) { showToast('성우 오디오 준비 중입니다'); return; }
     var reqIt = it, reqMode = state.mode, reqIdx = state.step;
+    // 자동 책갈피: 저장된 audioSec 이 있으면 그 지점부터 이어 재생. 0이거나 끝까지 들었으면 이 페이지 시작 시각부터.
+    var bm = bookmarkFor(reqIt.id);
+    var savedSec = (bm && bm.mode === reqMode) ? Math.max(0, Number(bm.audioSec) || 0) : 0;
+    var startSec = savedSec > 0 ? savedSec : chapterStartFor(reqIt, reqMode, reqIdx);
     var seq = ++audioLoadSeq;
     state.tts.loading = true;
     state.tts.kind = 'loading';
@@ -3637,15 +3643,15 @@
       if (seq !== audioLoadSeq) return;
       state.tts.loading = false;
       if (!state.viewerOpen || state.current !== reqIt || state.mode !== reqMode) { state.tts.kind = null; updateTtsUI(); return; }
-      if (blobUrl) startAudioTts(key, blobUrl, reqIdx, chapterStartFor(reqIt, reqMode, reqIdx));
-      else { state.tts.kind = null; updateTtsUI(); ttsStart(); }
+      if (blobUrl) startAudioTts(key, blobUrl, reqIdx, startSec);
+      else { state.tts.kind = null; updateTtsUI(); showToast('성우 오디오 준비 중입니다'); }
     }).catch(function () {
       if (seq !== audioLoadSeq) return;
       state.tts.loading = false;
       if (!state.viewerOpen || state.current !== reqIt || state.mode !== reqMode) { state.tts.kind = null; updateTtsUI(); return; }
       state.tts.kind = null;
-      showToast('오디오를 불러오지 못했어요. 기기 음성으로 읽어요.');
-      ttsStart();
+      updateTtsUI();
+      showToast('오디오를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
   }
   // 수동 카드 이동 시: 오디오가 열려 있으면 이 카드의 챕터 시작 시각으로 즉시 시크(재생 중이면 계속 재생, 일시정지 중이면 위치만 이동).
@@ -3706,6 +3712,17 @@
     a.addEventListener('loadedmetadata', function () {
       if (state.tts.audio !== a) return;
       a.playbackRate = state.tts.rate;
+      // 저장된 지점이 끝부분(끝까지 들은 상태)이면 이 페이지 시작 시각부터 다시 재생한다.
+      var dur = (isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+      if (state.tts.pendingSeek > 0 && dur && state.tts.pendingSeek >= dur - 1) {
+        var cs = chapterStartFor(state.current, state.mode, state.step);
+        state.tts.pendingSeek = cs;
+        state.tts.chapterIdx = state.step;
+        state.tts.lastBookmarkSec = Math.floor(cs);
+        try { a.currentTime = cs; } catch (e) {}
+        syncAudioBar();
+        return;
+      }
       if (state.tts.pendingSeek > 0 && Math.abs((a.currentTime || 0) - state.tts.pendingSeek) > 1.5) {
         // 아직 목표 시각으로 안 옮겨졌으면 지금 옮기고, seeked 가 올 때까지 pendingSeek 로 따라가기를 잠시 막는다.
         try { a.currentTime = state.tts.pendingSeek; } catch (e) { state.tts.pendingSeek = 0; }
@@ -3724,6 +3741,12 @@
       if (state.tts.audio !== a) return;
       syncAudioBar();
       followChapter(a);
+      // 자동 책갈피: 재생 중 5초 간격으로 audioSec 저장 (800ms 디바운스)
+      var t = Math.floor(a.currentTime || 0);
+      if (state.viewerOpen && t - (state.tts.lastBookmarkSec || 0) >= 5) {
+        state.tts.lastBookmarkSec = t;
+        scheduleBookmarkSave();
+      }
     });
     a.addEventListener('play', function () {
       if (state.tts.audio !== a) return;
@@ -3736,6 +3759,7 @@
       if (state.tts.audio !== a || !state.tts.active) return;
       state.tts.paused = true;
       updateTtsUI();
+      if (state.viewerOpen) applyBookmark(currentBookmarkSnapshot(), true);
     });
     a.addEventListener('ended', function () {
       if (state.tts.audio !== a) return;
@@ -3743,12 +3767,17 @@
       state.tts.paused = false;
       updateTtsUI();
       syncAudioBar();
+      // 끝까지 들었으면 저장된 audioSec 를 0으로 — 다음에 누르면 현재 페이지 시작 시각부터.
+      if (state.viewerOpen && state.current) {
+        var snap = currentBookmarkSnapshot();
+        if (snap) { snap.audioSec = 0; applyBookmark(snap, true); }
+      }
       showToast('읽어주기를 마쳤어요');
     });
     a.addEventListener('error', function () {
       if (state.tts.audio !== a) return;
       stopTtsAndClose(true);
-      ttsStart();
+      showToast('오디오를 재생하지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
     $('tts-label').textContent = (it.title || '원역사') + ' · ' + (state.mode === 'summary' ? '핵심 요약' : '전체 본문');
     resetAudioBar();
@@ -3758,29 +3787,15 @@
     if (pr && pr.catch) pr.catch(function () { state.tts.paused = true; updateTtsUI(); });
     updateTtsUI();
   }
-  function ttsNext() {
-    if (!state.tts.active) return;
-    if (state.tts.index >= state.tts.chunks.length) {
-      state.tts.active = false;
-      state.tts.paused = false;
-      updateTtsUI();
-      showToast('읽어주기를 마쳤어요');
-      return;
-    }
-    var u = new SpeechSynthesisUtterance(state.tts.chunks[state.tts.index]);
-    u.lang = 'ko-KR';
-    u.rate = state.tts.rate;
-    u.onend = function () {
-      if (!state.tts.active || state.tts.kind !== 'synth') return;
-      state.tts.index++;
-      ttsNext();
-    };
-    u.onerror = function () { /* 취소 등 */ };
-    state.tts.utter = u;
-    try { window.speechSynthesis.speak(u); } catch (e) {}
-  }
   function stopTtsAndClose(silentNew) {
     var a = state.tts.audio;
+    var key = state.tts.url;
+    // 뷰어 닫기·일시정지 시점의 audioSec 을 책갈피에 바로 저장한다.
+    var saveSnap = null;
+    if (state.tts.kind === 'mp3' && a && state.viewerOpen && state.current && key && key.indexOf(state.current.id + '_') === 0) {
+      saveSnap = currentBookmarkSnapshot();
+      saveSnap.audioSec = Math.max(0, Math.floor(a.currentTime || 0));
+    }
     audioLoadSeq++;
     state.tts.active = false;
     state.tts.paused = false;
@@ -3794,7 +3809,7 @@
     state.tts.chapterIdx = -1;
     state.tts.pendingSeek = 0;
     state.tts.suppressUntil = 0;
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    state.tts.lastBookmarkSec = 0;
     if (a) {
       try { a.pause(); } catch (e) {}
       try { a.removeAttribute('src'); a.load(); } catch (e) {}
@@ -3802,6 +3817,7 @@
     if (!silentNew) closeTray();
     resetAudioBar();
     updateTtsUI();
+    if (saveSnap) applyBookmark(saveSnap, true);
   }
   function ttsToggle() {
     if (state.tts.loading) return;
@@ -3834,15 +3850,7 @@
       updateTtsUI();
       return;
     }
-    if (!state.tts.active) { startTtsForCurrent(); return; }
-    if (state.tts.paused) {
-      try { window.speechSynthesis.resume(); } catch (e) {}
-      state.tts.paused = false;
-    } else {
-      try { window.speechSynthesis.pause(); } catch (e) {}
-      state.tts.paused = true;
-    }
-    updateTtsUI();
+    startTtsForCurrent();
   }
   function ttsRateLabel(rate) { return (Number(rate) === 1 ? '1.0' : String(rate)) + 'x'; }
   function applyTtsRate(rate) {
@@ -3850,19 +3858,12 @@
     state.tts.rate = rate;
     var a = state.tts.audio;
     if (a) { a.defaultPlaybackRate = rate; a.playbackRate = rate; }
-    if (state.tts.kind === 'synth' && state.tts.active) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-      state.tts.paused = false;
-      ttsNext();
-    }
     updateTtsUI();
   }
   function updateTtsUI() {
     var playing = state.tts.active && !state.tts.paused;
     var play = $('tts-play');
     if (play) { play.innerHTML = playing ? TTS_PAUSE_SVG : TTS_PLAY_SVG; play.classList.toggle('playing', playing); play.setAttribute('aria-label', playing ? '일시정지' : '재생'); }
-    var lbl = $('tts-label');
-    if (lbl && state.tts.kind === 'synth') lbl.textContent = '기기 음성 · ' + (state.tts.paused ? '일시정지' : '읽는 중') + ' · ' + ttsRateLabel(state.tts.rate);
     qsa('.pt-rate').forEach(function (b) {
       b.setAttribute('aria-pressed', Number(b.getAttribute('data-rate')) === state.tts.rate ? 'true' : 'false');
     });
@@ -4089,12 +4090,8 @@
       if (v !== this.value) this.value = v;
     });
     $('faceid-unlock-btn').addEventListener('click', function () { unlockWithFaceId('manual'); });
-    qsa('#lock-user button').forEach(function (b) {
-      b.addEventListener('click', function () { switchProfile(b.getAttribute('data-user')); });
-    });
 
     // 헤더
-    $('profile-chip').addEventListener('click', function () { switchProfile(isWife() ? 'dohyeob' : 'wife'); });
     $('theme-btn').addEventListener('click', toggleTheme);
     $('v-theme-btn').addEventListener('click', toggleTheme);
     $('refresh-btn').addEventListener('click', function () {
@@ -4219,10 +4216,19 @@
     $('memo-close').addEventListener('click', function () { $('memo-modal').hidden = true; });
     $('memo-save').addEventListener('click', saveMemo);
 
-    // 읽어주기
+    // 읽어주기 — 성우 오디오(MP3)만. 오디오가 없는 레시피는 버튼 disabled + 클릭 시 안내 토스트.
     $('tts-btn').addEventListener('click', function () {
+      if (this.disabled) { showToast('성우 오디오 준비 중입니다'); return; }
       if (!state.tts.active) startTtsForCurrent();
       else ttsToggle();
+    });
+    // disabled 버튼은 pointer-events:none — 같은 줄(.vb-left)로 떨어진 클릭도 안내 토스트로 받는다.
+    var ttsWrap = $('tts-btn').parentElement;
+    if (ttsWrap) ttsWrap.addEventListener('click', function (e) {
+      var tb = $('tts-btn');
+      if (!tb || !tb.disabled) return;
+      if (e.target && e.target.closest && e.target.closest('#memo-btn')) return;
+      showToast('성우 오디오 준비 중입니다');
     });
     $('tts-play').addEventListener('click', ttsToggle);
     $('tts-stop').addEventListener('click', function () { stopTtsAndClose(); });

@@ -26,15 +26,19 @@
 
 ### `bible_recipe_meta/progress`
 ```json
-{ "completed": { "r01": { "done": true, "at": "ISO" } },
+{ "completed": { "r01": { "done": true, "count": 1, "lastDoneAt": "ISO" } },
+  "bookmarks": { "r01": { "mode": "full"|"summary", "page": 3, "total": 9, "audioSec": 120, "updatedAt": "ISO" } },
   "memos": { "r01": "메모 텍스트" },
   "highlights": { "r01": [ { "id": "h…", "mode": "summary"|"full", "cardIdx": 1, "pIdx": 0,
       "start": 0, "end": 12, "quote": "선택한 구절", "note": "메모 텍스트(빈 문자열 가능)",
       "color": "yellow"|"green"|"blue"|"pink", "createdAt": "ISO", "updatedAt": "ISO(선택)" } ] },
   "updatedAt": "ISO" }
 ```
-- **프로필 분리**: 도협(기본, `?user=` 없음)은 `bible_recipe_meta/progress`, 아내는 `bible_recipe_meta/progress_wife`를 쓴다. 잠금 화면 토글(`도협 | 아내`)이나 홈 상단 프로필 배지로 전환하며, `?user=wife`로 열면 아내 프로필로 고정(localStorage `bible_recipe_user_v1`에도 저장, 기본값 도협). 잠금 전 전환은 Firestore 요청 0건이고, 앱 안 전환은 `progress_wife`/`progress`를 다시 읽어 화면만 갈아끼운다. PIN은 공용 0523 해시 하나, Face ID 저장 키는 프로필별(`bible_recipe_webauthn_v1` / `bible_recipe_webauthn_v1_wife`)이다.
-앱은 `:commit` + updateMask(`completed`/`memos`/`highlights`/`updatedAt`)로 최상위 맵을 통째로 쓴다.
+- **프로필 분리**: 도협(기본, `?user=` 없음)은 `bible_recipe_meta/progress`, 아내는 `bible_recipe_meta/progress_wife`를 쓴다. **URL 로만 결정된다** — `?user=wife` 일 때만 아내, 그 외는 도협(localStorage 저장 없음). 앱 안에 프로필 전환 UI(잠금 화면 토글·홈 배지)는 없다. PIN 도 프로필별로 분리: 도협 `PIN_HASH`(0523) 만, 아내 `PIN_HASH_WIFE`(0926) 만 통과한다 — 반대 PIN 은 실패. PIN 실패 카운트도 프로필별(`bible_recipe_pin_fail_v1` / `_wife`). Face ID 저장 키는 프로필별(`bible_recipe_webauthn_v1` / `bible_recipe_webauthn_v1_wife`), WebAuthn `user.name` 도 `dohyeob`/`wife` 로 분리. 모두 salt+sha256 해시만 코드에 둔다.
+- **N회차**: `completed[id].count`(1독·2독…). 기존 `{ done: true }` 는 `count: 1` 로 자동 호환. 완료 버튼을 누르면 `count = (기존 count || 0) + 1`, `done: true`, `lastDoneAt`, 그리고 `bookmarks[id].page = 0` 으로 초기화(다음 회차 준비). `highlights`·`memos` 는 그대로 유지된다.
+- **자동 책갈피**: 뷰어의 모드 변경·페이지 이동·오디오 재생(5초 간격 / 일시정지 / 뷰어 닫기)마다 `bookmarks[id] = { mode, page, total, audioSec, updatedAt }` 을 800ms 디바운스로 저장. 레시피를 다시 열면 저장된 `mode`·`page` 에서 바로 열리고, [🔊] 는 저장된 `audioSec` 지점부터 이어 재생(0 이거나 끝까지 들었으면 그 페이지 챕터 시작 시각부터).
+- 목차 배지(`tocBadge`): count>0 && page>0 → `1독 · 읽는 중 4/9` / count>0 && page===0 → `✓ 1독 완료` / count===0 && page>0 → `읽는 중 4/9` / 그 외 → `읽기`.
+앱은 `:commit` + updateMask(`completed`/`bookmarks`/`memos`/`highlights`/`updatedAt`)로 최상위 맵을 통째로 쓴다.
 - `highlights[recipeId][]`의 `mode`+`cardIdx`(그 모드의 스텝 인덱스)+`pIdx`(카드 안 형광펜 가능 문단 순번)가 앵커, `start`/`end`는 그 문단 `textContent` 안의 문자 오프셋, `quote`가 원문과 다르면 `indexOf(quote)`로 재탐색하고 없으면 조용히 건너뛴다.
 - 형광펜 가능 문단 = `HL_SELECTOR`(`.para`, `.ckv-txt`, `.cover-oneliner [data-tts]`, `.keyline [data-tts]`, `.story-k`, `.story-text`, `.pt-txt`, `.point-text`, `.csum-head`, `.csum-text`, `.flow-v`, `.stage-sum`, `.cross-title`, `.cross-note`, `.cross-item h4`). 새 카드 종류를 추가하면 렌더 시 `[data-hl-p]` 앵커가 자동 부여된다.
 
@@ -63,7 +67,7 @@
 {key}_meta      : { key, count, mime: "audio/mpeg", totalBytes, chunkChars: 650000, b64Chars, sha256, source, updatedAt }
 {key}_{i}       : { key, idx, data: "<base64 문자열 650,000자 이하 청크>", chars }
 ```
-- 낭독 MP3는 base64 인코딩 후 650,000자(4의 배수 → 각 청크가 독립적으로 유효한 base64) 단위로 쪼개 저장한다. `index.html` `AUDIO_TRACKS[id].summaryKey/fullKey`가 `key`를 가리키고, 🔈를 누르면(PIN/Face ID 잠금 해제 후에만 도달) `{key}_meta` → `{key}_0..N` 병렬 GET → base64 → `Uint8Array` → `Blob('audio/mpeg')` → `URL.createObjectURL`로 `<audio>`에 연결한다(세션 내 Blob URL 캐시, 로딩 중 오디오 바에 `불러오는 중...`, 실패/문서 없음 → speechSynthesis ko-KR 폴백).
+- 낭독 MP3는 base64 인코딩 후 650,000자(4의 배수 → 각 청크가 독립적으로 유효한 base64) 단위로 쪼개 저장한다. `index.html` `AUDIO_TRACKS[id].summaryKey/fullKey`가 `key`를 가리키고, 🔈를 누르면(PIN/Face ID 잠금 해제 후에만 도달) `{key}_meta` → `{key}_0..N` 병렬 GET → base64 → `Uint8Array` → `Blob('audio/mpeg')` → `URL.createObjectURL`로 `<audio>`에 연결한다(세션 내 Blob URL 캐시, 로딩 중 오디오 바에 `불러오는 중...`). **기계음(speechSynthesis) 폴백은 없다** — `AUDIO_TRACKS[id]` 가 없는 레시피·모드에서는 `[🔊]` 버튼이 `disabled` + `opacity: .35` 이고 누르면 `"성우 오디오 준비 중입니다"` 토스트만 뜬다.
 
 ### `bible_recipe_meta/appendix` — 부록(오리엔테이션 · 성경 지도 목록)
 ```
@@ -80,7 +84,7 @@
   images:[ { id:'map01_img', w, h, caption, alt, note, data:'data:image/webp;base64,…', bytes, sha256 } ] }
 ```
 - 각 페이지의 지도만 크롭해 WebP(가로 1400px, 품질 82, 장당 85~230KB)로 담는다. map06(p619)은 지도가 두 개라 `map06_img1`(요나의 사역)·`map06_img2`(성경 속 일곱 번의 무대) 두 장이고, map07~09(p620~622)는 본문에서 옮긴 여정이 `route` 블록으로 들어간다.
-- 지도 figure도 레시피와 같은 `.figure-frame` + `data-zoom` 구조라 `markScanImgs('#d-content')`가 흰 배경 스캔 지도를 `.img-scan`으로 자동 분류하고, 탭하면 `openImgModal(id, doc)`로 기존 확대 모달(핀치·드래그·더블탭·휠)이 열린다.
+- 지도 figure도 레시피와 같은 `.figure-frame` + `data-zoom` 구조라 `markScanImgs('#d-content')`가 `.img-scan` 여부를 자동 판별하고, 탭하면 `openImgModal(id, doc)`로 기존 확대 모달(핀치·드래그·더블탭·휠)이 열린다. 판별 규칙: 24×24 다운샘플에서 **채도(max−min > 28)가 있는 컬러 픽셀 비율 > 12% 이거나 옅은 색기(chroma>12) 비율 > 30% 이면 컬러 지도·삽화 → `.img-scan` 금지**. 밝은 픽셀(lum>205) 비율 > 35% 이면서 위 조건에 걸리지 않는 흰 종이 흑백 선화만 반전한다. (부록 지도 9장·r02 지도는 2026-12-25 AI 리마스터본으로, 흰 테두리·스캔 얼룩을 제거하고 지명·해안선·경로는 그대로 보존.)
 - 1문서 1MB 제한 → 지도는 문서 하나에 한 장(또는 map06만 두 장, 약 240KB)씩 나눠 둔다.
 
 ## 3. 새 레시피 추가 절차
@@ -93,16 +97,16 @@
 6. Playwright 390×844로 PIN→진입→요약/전체 전환→이미지 로드→완료 체크→목차 52개→다크/라이트 넘침 0→콘솔 0 확인.
 
 ## 4. 앱 내부 구조 빠른 지도
-- 잠금: `hashPin`(salt `bible-recipe-v1`) ↔ `PIN_HASH`, 5회 실패 30초 잠금, Face ID(WebAuthn, `localStorage bible_recipe_webauthn_v1` / `_wife`).
-- 프로필: `state.user`(`dohyeob`|`wife`) ← `readUserPref()`(`?user=wife` 우선) · `progressDocPath()` · `switchProfile()` · `updateProfileUI()` · 홈 상단 `#profile-chip`, 잠금 화면 `#lock-user`.
+- 잠금: `hashPin`(salt `bible-recipe-v1`) ↔ `PIN_HASH`(도협) / `PIN_HASH_WIFE`(아내) — `pinHashFor()`, 5회 실패 30초 잠금(프로필별), Face ID(WebAuthn, `localStorage bible_recipe_webauthn_v1` / `_wife`).
+- 프로필: `state.user`(`dohyeob`|`wife`) ← `readUserPref()`(쿼리 `?user=wife` 만; 저장·전환 없음) · `progressDocPath()` · `updateProfileUI()`. `#profile-chip`·`#lock-user`·`switchProfile()` 는 삭제됨.
 - 데이터: `loadData()` → catalog+progress → `ensureItem(id)` → `state.items[id]`.
 - 오늘/목차: `renderToday()`, `renderToc()`.
 - 뷰어: `stepDefs()` (summary 5장 / full 9장) → `renderCard()` 종류 cover·story·points·diagrams·crossSummary·overview·section·cross. 스와이프는 `#v-scroll` touch 이벤트, 키보드 ←/→(선택 중·모달 열림 시 제외).
 - 카드 넘김 UI: 하단 플로팅 캡슐 한 줄(`.v-bottom` — 읽어주기·메모 | ‹ n / N › | 완료 체크)만 쓴다. 구 `.peek-next`·`.step-nav`·`.sn-hint`는 삭제됨. `updateStepNav()`가 `#sn-count`와 이전/다음 버튼 상태를 갱신하고, 전체 펼치기에서는 화살표를 숨기고 `전체 N장`을 표시한다. 전체 펼치기 전환은 상단 `Aa` 시트의 보기 방식 버튼(`#fs-view-paged` / `#fs-view-expanded`)에서 한다.
 - 도식 타임라인: `renderOverviewCard()`·`renderDiagramsCard()`는 스캔 이미지 `img_timeline` 대신 `nativeTimelineHtml()`의 네이티브 HTML 타임라인을 그린다. 레시피별 연대 데이터는 `TIMELINE_PRESETS`(현재 r01)에 있고, 없으면 `days`로 폴백한다. `overview.flow`의 지금 공간·주요 인물은 1px 메타 테이블, 통포인트는 인용구 블록으로 표시한다.
 - 형광펜·메모: `selectionchange`/`mouseup`/`touchend` → `evalHlSelection()` → `#hl-bar`(🖍️ 하이라이트 · 메모) → `#hl-modal`(구절·4색·메모) → `commitHighlights()` → `applyHighlights()`가 `mark.hl`로 감싼다(메모 있으면 CSS `::after`로 📝, `textContent` 불변). `mark.hl` 탭 → 같은 모달에서 수정/삭제(삭제는 2탭 확인).
-- 읽어주기: `collectTtsText()`가 `[data-tts]` 요소를 모아 `chunkText()` → SpeechSynthesis(ko-KR).
+- 읽어주기: 성우 오디오(MP3)만. `AUDIO_TRACKS[id]` 없는 레시피는 `updateTtsBtnState()`가 `[🔊]` 를 disabled(opacity .35)로 두고 클릭 시 토스트. speechSynthesis(기계음) 코드는 없음.
 - 확대: `openImgModal()` (핀치·드래그·더블탭·휠).
-- 진행 저장: `toggleDone()`, `saveMemo()` → `fsCommit(DOC_PROGRESS, …)`.
+- 진행 저장: `toggleDone()`(N회차 count++, bookmarks 페이지 0 초기화), `saveMemo()`, `commitHighlights()`, 자동 책갈피 `currentBookmarkSnapshot()`·`scheduleBookmarkSave()`(800ms)·`flushBookmark()` → `fsCommit(progressDocPath(), …)`.
 - 부록 서랍: 홈·목차 상단 `.ref-bar`(`#ref-orient` / `#ref-maps`) → `openDrawer(tab)` → `#drawer`(전체 화면, z 70). 상태 `state.appendix`·`state.maps{}`·`state.drawer{open,tab,mapId,err,mapErr}`. `renderDrawer()` → 오리엔테이션 `orientationHtml()` 또는 지도 목록 `mapsListHtml()` → 지도 상세 `renderMapDetail(id)`(`ensureMap`로 `bible_recipe_maps/mapNN` 지연 로드). `d-back`은 상세→목록→닫기, 탭 `.d-tab[data-dtab]` 전환, Esc도 같은 우선순위. `openImgModal(imgId, doc)`의 둘째 인자로 지도 문서를 넘긴다(없으면 `state.current`).
 - 자동 최신화: `checkForUpdate()` (30s 쿨다운, sessionStorage 가드, `?v=<serverVer>` replace).
