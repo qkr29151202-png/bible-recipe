@@ -1,0 +1,44 @@
+# 📖 통독레시피 (Bible Tongdok Recipe)
+
+도협님 개인 전용 성경통독 웹앱 — 《성경통독 레시피》(조병호 지음)의 52개 레시피를 아이폰 세로 화면에 맞춰 단계별 카드로 읽는 앱입니다.
+
+- **라이브**: https://qkr29151202-png.github.io/bible-recipe/
+- **홈 화면 추가**: iPhone Safari → 공유 → 홈 화면에 추가 (PWA, 전체화면)
+- **잠금**: PIN 4자리(`0523`) + Face ID(WebAuthn). 인증 전 Firestore 요청 0건.
+
+## 보안·아키텍처 원칙
+
+- 이 저장소(public)에는 **껍데기 앱 코드만** 올립니다: `index.html`, 아이콘, `manifest.json`, CLI.
+- 책 본문 텍스트와 크롭한 도식·삽화 이미지는 **절대 이 저장소에 커밋하지 않습니다**. 모두 기존 Firebase 프로젝트 `fitness-log-bf1c3`의 Firestore에만 저장합니다.
+- PIN은 평문 없이 salt+SHA-256 해시만 앱 코드에 두고, 통과 전에는 Firestore를 전혀 호출하지 않습니다.
+- `<meta name="app-version">` + `?v=<version>` 캐시 우회 자동 최신화(로드·포그라운드 복귀·30초 쿨다운).
+
+## Firestore 구조 (`fitness-log-bf1c3`)
+
+| 문서 | 내용 |
+|---|---|
+| `bible_recipe_meta/catalog` | 7개 통트랙 · 52개 레시피 목록 (`no, id, title, scripture, startPage, pages, uploaded, hook`) |
+| `bible_recipe_meta/progress` | `completed: { r01: {done:true, at} }`, `memos: { r01: "…" }`, `updatedAt` |
+| `bible_recipe_items/r01` | 레시피 1(원역사 · 창 1~11 · p32~39): `summary`, `overview`, `sections[1..7]`, `cross.stages[To/The/From]`, `images[]`(WebP data URL + 캡션·설명) |
+
+- 1문서 1MB 제한 → 현재 r01은 본문 포함 약 364KB. 이미지는 WebP·가로 최대 960px·품질 80·장당 ~40~80KB.
+- 이미지 위치: `sections[i].images[].afterParagraph`, `overview.imageId`, `cross.imageId`.
+
+## 앱 구성
+
+- **📖 오늘**: 전체 통독 진도 바(N / 52 완료 · %), 최신 업로드 레시피 카드(제목·성경 범위·한 줄·Before→After 2열 카드·바로 읽기), 다음 레시피, Face ID 잠금 토글, 잠그기.
+- **🗂️ 목차**: 7개 통트랙 52개 레시피. 업로드된 것만 열리고 나머지는 `업로드 예정`.
+- **뷰어**: `⚡ 핵심 요약`(5장) ↔ `📖 전체 본문`(9장: ① 시작과 끝 도식 + ② 해설 1~7 + ③ 십자가 레시피) · 한 장씩(스와이프/◀▶/키보드) 또는 `전체 펼치기` · 도트 진행바 `2 / 9` · 도식 탭 → 확대(핀치·더블탭·휠) · 🔊 읽어주기(ko-KR, 1.0/1.25/1.5x) · ✓ 읽기 완료 · 📝 메모.
+- 상단 글자 크기 `작게/보통/크게`, 다크(기본)/라이트 토글.
+
+## 매일 레시피 추가 CLI
+
+```bash
+python3 scripts/recipe_quick.py list               # 52개 목록·진행 상태
+python3 scripts/recipe_quick.py new 2 --out r02.json  # 템플릿 생성
+python3 scripts/recipe_quick.py upload r02.json    # 항목 저장 + 목차 uploaded 갱신 (이미지 file→data URL 자동)
+python3 scripts/recipe_quick.py show r02
+python3 scripts/recipe_quick.py progress
+```
+
+자세한 작업 규칙은 [AI_GUIDE.md](AI_GUIDE.md) 참고.

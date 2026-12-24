@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통독레시피">
 <meta name="theme-color" content="#0C0C0E">
-<meta name="app-version" content="20261224-2310">
+<meta name="app-version" content="20261224-2330">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#F5F1E8'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=book1">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=book1">
@@ -316,9 +316,9 @@
     background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px;
   }
   .next-no { font-family: var(--font-num); font-size: 20px; font-weight: 900; color: var(--faint); width: 30px; }
-  .next-main { flex: 1; min-width: 0; }
-  .next-title { font-size: 14.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .next-sub { font-size: 11.5px; font-weight: 600; color: var(--faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next-main { display: block; flex: 1; min-width: 0; }
+  .next-title { display: block; font-size: 14.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next-sub { display: block; font-size: 11.5px; font-weight: 600; color: var(--faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 0 4px; }
   .link-btn { font-size: 12px; font-weight: 800; color: var(--quiet); padding: 8px 10px; border-radius: 10px; background: var(--fill); }
   .link-btn.on { color: var(--accent); background: var(--accent-soft); }
@@ -464,7 +464,7 @@
   html[data-theme="light"] .figure-frame { box-shadow: 0 10px 24px rgba(80, 60, 20, .14); }
   .figure-frame img { display: block; width: 100%; height: auto; cursor: zoom-in; }
   .figure-zoom {
-    position: absolute; right: 8px; bottom: 8px; padding: 5px 9px; border-radius: 999px;
+    position: absolute; right: 8px; top: 8px; padding: 5px 9px; border-radius: 999px;
     background: rgba(15, 14, 12, .72); color: #FFF6DE; font-size: 10.5px; font-weight: 800; pointer-events: none;
     display: flex; align-items: center; gap: 4px;
   }
@@ -1371,7 +1371,7 @@
   function catalogRecipes() {
     var out = [];
     var tracks = (state.catalog && state.catalog.tracks) || [];
-    tracks.forEach(function (t) { (t.recipes || []).forEach(function (r) { out.push(r); }); });
+    tracks.forEach(function (t) { (t.recipes || []).forEach(function (r) { r._track = t.id; r._trackName = t.name; out.push(r); }); });
     return out;
   }
   function uploadedRecipes() {
@@ -1439,9 +1439,10 @@
       return;
     }
     var it = state.items[latest.id];
-    var track = ((state.catalog.tracks || []).filter(function (t) { return t.id === latest.track; })[0]) || {};
-    $('progress-track').textContent = '현재: 통트랙 ' + (track.id || latest.track) + ' · ' + (track.name || '');
-    $('hero-kicker').textContent = it ? it.kicker : ('통트랙 ' + latest.track + ' ' + (track.name || ''));
+    var tId = latest._track || latest.track || 1;
+    var track = ((state.catalog.tracks || []).filter(function (t) { return t.id === tId; })[0]) || { id: tId, name: latest._trackName || '' };
+    $('progress-track').textContent = '현재: 통트랙 ' + (track.id || tId) + ' · ' + (track.name || '');
+    $('hero-kicker').textContent = it ? it.kicker : ('통트랙 ' + tId + ' ' + (track.name || ''));
     $('hero-title').textContent = it ? it.title : latest.title;
     $('hero-num').textContent = pad2(latest.no);
     var badges = '';
@@ -1837,7 +1838,7 @@
     h += stepLabel('③', '십자가 레시피');
     h += '<div class="cross-head">' +
       (logo ? '<img class="cross-logo" src="' + esc(logo.data) + '" alt="' + esc(logo.alt || 'To the Cross') + '" data-zoom="' + esc(logo.id) + '">' : '') +
-      '<div><div class="cross-badge">' + esc(cr.badge || '#To the Cross') + '</div><div class="sec-kicker">십자가로 향하는 레시피</div></div></div>';
+      '<div><div class="cross-badge">' + esc(cr.badge || '#To the Cross') + '</div></div></div>';
     h += '<h2 class="cross-title" data-tts>' + esc(cr.title || '') + '</h2>';
     if (cr.note) h += '<p class="cross-note">' + esc(cr.note) + '</p>';
     (cr.stages || []).forEach(function (st) {
