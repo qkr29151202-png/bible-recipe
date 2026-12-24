@@ -63,6 +63,7 @@
 3. 도식·삽화는 크롭 → PIL로 WebP(q80, ≤960px).
 4. `python3 scripts/recipe_quick.py new <no> --out rNN.json` → 채우기 → `upload rNN.json`.
 5. 앱 `index.html`의 `app-version`을 올려 커밋, `main`·`gh-pages` 푸시.
+   - 낭독 오디오를 붙이는 레시피는 `index.html`의 `AUDIO_TRACKS[레시피id]`에 `{ summary: 'audio/rNN-summary.mp3', full: 'audio/rNN-full.mp3', chapters: { summary: [...], full: [...] } }` 형식으로 올린다. `chapters`는 `stepDefs()` 카드 순서대로 **그 카드 낭독이 시작하는 초(초 단위 숫자 배열, 첫 값은 0)**이며, 요약은 5장(한눈 핵심·2분 줄거리·핵심 포인트·도식 한눈에·십자가), 전체는 9장(overview·해설 1~7·십자가) 순이다. 낭독이 없는 카드(예: 요약의 도식)는 다음 낭독 카드의 시작 초를 쓴다. 앞으로 추가되는 레시피도 이 `chapters` 타임스탬프 매핑 규격을 따른다.
 6. Playwright 390×844로 PIN→진입→요약/전체 전환→이미지 로드→완료 체크→목차 52개→다크/라이트 넘침 0→콘솔 0 확인.
 
 ## 4. 앱 내부 구조 빠른 지도
