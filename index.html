@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-1425">
+<meta name="app-version" content="20261225-1435">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1707,6 +1707,7 @@
     catalog: null,
     progress: null,
     items: {},
+    itemPending: {},
     appendix: null,
     appendixBusy: null,
     maps: {},
@@ -2229,7 +2230,7 @@
     return Promise.all([fsGet(DOC_CATALOG), fsGet(progressDocPath())]).then(function (res) {
       state.catalog = res[0] ? res[0].data : { tracks: [], totalRecipes: TOTAL_RECIPES };
       state.progress = normalizeProgress(res[1] ? res[1].data : null);
-      var latest = latestUploaded();
+      var latest = todayRecipe();
       if (!latest) return null;
       return ensureItem(latest.id).catch(function (e) { throw e; });
     });
@@ -2249,11 +2250,20 @@
     return out;
   }
   function uploadedRecipes() {
-    return catalogRecipes().filter(function (r) { return r.uploaded; }).sort(function (a, b) { return a.no - b.no; });
+    return catalogRecipes().filter(function (r) { return r.uploaded || r.status === 'available'; }).sort(function (a, b) { return a.no - b.no; });
   }
   function latestUploaded() {
     var up = uploadedRecipes();
     return up.length ? up[up.length - 1] : null;
+  }
+  // 오늘의 레시피: 업로드된 레시피(번호 오름차순) 중 아직 완료(!isDone)하지 않은 가장 앞 번호.
+  // 전부 완료했으면 latestUploaded() 폴백.
+  function todayRecipe() {
+    var up = uploadedRecipes();
+    for (var i = 0; i < up.length; i++) {
+      if (!isDone(up[i].id)) return up[i];
+    }
+    return latestUploaded();
   }
   // N회차: completed[id] = { done: true, count: N, lastDoneAt }. 기존 { done: true } 는 count 1 로 호환.
   function doneCount(id) {
@@ -2536,13 +2546,20 @@
     $('progress-pct2').textContent = pct + '%';
     $('progress-bar').style.width = pct + '%';
 
-    var latest = latestUploaded();
+    var latest = todayRecipe();
     if (!latest) {
       $('hero-title').textContent = '레시피 준비 중';
       $('hero-oneliner').textContent = '아직 업로드된 레시피가 없어요.';
       return;
     }
     var it = state.items[latest.id];
+    if (!it && !state.itemPending[latest.id]) {
+      state.itemPending[latest.id] = true;
+      ensureItem(latest.id).then(function () {
+        state.itemPending[latest.id] = false;
+        if (state.authed) renderToday();
+      }, function () { state.itemPending[latest.id] = false; });
+    }
     var tId = latest._track || latest.track || 1;
     var track = ((state.catalog.tracks || []).filter(function (t) { return t.id === tId; })[0]) || { id: tId, name: latest._trackName || '' };
     $('progress-track').textContent = '현재: 통트랙 ' + (track.id || tId) + ' · ' + (track.name || '');
@@ -5120,7 +5137,7 @@
 
     // 오늘
     $('hero-open').addEventListener('click', function () {
-      var latest = latestUploaded();
+      var latest = todayRecipe();
       if (latest) openRecipe(latest.id);
     });
     $('next-card-wrap').addEventListener('click', function (e) {
