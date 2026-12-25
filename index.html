@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-1445">
+<meta name="app-version" content="20261225-1505">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1378,19 +1378,30 @@
   .mm-scroll { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 10px 12px 0; }
   .mm-map-frame { position: relative; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; background: #F1EDE2; }
   .mm-map { position: relative; width: 100%; aspect-ratio: 1010 / 2040; }
+  .mm-panel + .mm-panel { margin-top: 12px; }
+  .mm-panel-cap { padding: 2px 2px 6px; font-size: 11px; font-weight: 700; letter-spacing: -.02em; color: var(--quiet); }
+  .mm-legend { padding: 6px 2px 0; font-size: 9.5px; line-height: 1.5; font-weight: 500; color: var(--faint); letter-spacing: .01em; }
+  .mm-more { display: block; width: 100%; margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 600; letter-spacing: -.02em; text-align: center; }
+  .mm-zoombox { position: absolute; border: 1.5px solid var(--pin); border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .55) inset; pointer-events: none; z-index: 2; }
+  .mm-zoombox span { position: absolute; left: -1.5px; bottom: calc(100% + 3px); padding: 1px 5px; border-radius: 3px; background: var(--pin); color: #FFFFFF; font-size: 9.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
   .mm-map-img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
   .mm-route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .mm-route-halo { fill: none; stroke: rgba(255, 255, 255, .88); stroke-width: 9; stroke-linecap: round; stroke-dasharray: .01 18; }
   .mm-route-line { fill: none; stroke: var(--pin); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: .01 18; }
+  .mm-route-line.mm-route-gray { stroke: #98A1AA; }
   .mm-geo { position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: rgba(66, 78, 88, .78); text-shadow: 0 0 3px rgba(255, 255, 255, .92), 0 0 6px rgba(255, 255, 255, .72); pointer-events: none; white-space: nowrap; }
   .mm-geo-region { font-size: 11px; font-weight: 800; letter-spacing: .2em; color: rgba(92, 104, 94, .64); }
   .mm-pins { position: absolute; inset: 0; }
   .mm-pin { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; color: #1C1C1E; border: 1.5px solid rgba(28, 28, 30, .5); box-shadow: 0 2px 8px rgba(0, 0, 0, .22); font-family: var(--font-num); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0; z-index: 3; transition: background .18s, box-shadow .18s, color .18s, border-color .18s; }
-  .mm-pin.active { background: var(--pin); color: #FFFFFF; border-color: #FFFFFF; box-shadow: 0 0 0 5px var(--pin-soft), 0 2px 10px rgba(0, 0, 0, .3); }
+  .mm-pin.active { background: var(--pin); color: #FFFFFF; border-color: #FFFFFF; box-shadow: 0 0 0 5px var(--pin-soft), 0 2px 10px rgba(0, 0, 0, .3); z-index: 4; }
   .mm-pin-tag { position: absolute; top: 50%; transform: translateY(-50%); padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(28, 28, 30, .12); background: rgba(255, 255, 255, .9); color: #1C1C1E; font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; }
   .mm-pin[data-side="right"] .mm-pin-tag { left: calc(100% + 6px); }
   .mm-pin[data-side="left"] .mm-pin-tag { right: calc(100% + 6px); }
   .mm-pin.active .mm-pin-tag { background: var(--pin); border-color: var(--pin); color: #FFFFFF; }
+  .mm-events.compact .mm-pin { width: 26px; height: 26px; font-size: 11px; }
+  .mm-events.compact .mm-pin-tag { padding: 1px 5px; font-size: 10px; }
+  .mm-events.compact .mm-pin[data-side="right"] .mm-pin-tag { left: calc(100% + 4px); }
+  .mm-events.compact .mm-pin[data-side="left"] .mm-pin-tag { right: calc(100% + 4px); }
   .mm-credit { padding: 6px 2px 0; font-size: 9.5px; font-weight: 500; color: var(--faint); letter-spacing: .01em; } 
   .mm-pad { height: 360px; }
 
@@ -1403,15 +1414,16 @@
   .mm-no { flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; background: var(--pin); color: #FFFFFF; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
   .mm-card-title { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -.03em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mm-card-ref { flex: 0 0 auto; font-size: 10px; font-weight: 500; color: var(--faint); white-space: nowrap; }
-  .mm-card-sum { margin: 6px 0 6px; font-size: 11.5px; line-height: 1.6; color: var(--quiet); letter-spacing: -.01em; word-break: keep-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .mm-card-sum { margin: 6px 0 6px; font-size: 11.5px; line-height: 1.6; color: var(--quiet); letter-spacing: -.01em; word-break: keep-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
   .mm-card-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding-top: 6px; border-top: 1px solid var(--line); }
   .mm-now-k { flex: 0 0 auto; font-size: 9.5px; font-weight: 700; letter-spacing: .08em; color: var(--pin); }
   .mm-now-v { font-size: 11px; font-weight: 600; line-height: 1.45; color: var(--text); word-break: keep-all; }
   .mm-now-note { font-style: normal; font-size: 10px; font-weight: 500; color: var(--faint); }
   .mm-card-cap { margin-top: 4px; font-size: 9.5px; line-height: 1.45; color: var(--faint); letter-spacing: .01em; }
 
-  .mm-chips { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; gap: 6px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--ground); border-top: 1px solid var(--line); }
-  .mm-chip { flex: 1 1 0; min-width: 0; height: 40px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; overflow: hidden; }
+  .mm-chips { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; gap: 6px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--ground); border-top: 1px solid var(--line); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .mm-chips::-webkit-scrollbar { display: none; }
+  .mm-chip { flex: 1 0 auto; min-width: 56px; padding: 0 8px; height: 40px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; overflow: hidden; }
   .mm-chip-no { font-family: var(--font-num); font-size: 10.5px; font-weight: 700; color: var(--faint); }
   .mm-chip.active { background: var(--pin); border-color: var(--pin); color: #FFFFFF; }
   .mm-chip.active .mm-chip-no { color: rgba(255, 255, 255, .85); }
@@ -1748,20 +1760,8 @@
   <div class="mm-body" id="mm-body">
     <div id="mm-events" class="mm-events" hidden>
       <div class="mm-scroll" id="mm-scroll">
-        <div class="mm-map-frame">
-          <div class="mm-map" id="mm-map">
-            <img id="mm-map-img" class="mm-map-img" src="assets/geo/r01-map.webp?v=20261225-1445" alt="고대 근동 지형도 — 메소포타미아(티그리스·유프라테스강)에서 아라랏산, 바빌론까지" draggable="false">
-            <svg class="mm-route" viewBox="0 0 1010 2040" preserveAspectRatio="none" aria-hidden="true">
-              <path class="mm-route-halo" d="M 837 1876 C 848 1874, 900 1894, 901 1866 C 902 1838, 889 1755, 840 1710 C 791 1665, 690 1641, 609 1598 C 528 1555, 414 1506, 357 1454 C 300 1402, 289 1325, 268 1284 C 247 1243, 256 1276, 233 1207 C 210 1138, 140 984, 130 869 C 120 754, 145 631, 170 520 C 195 409, 260 254, 278 201 C 288 276, 315 500, 335 650 C 355 800, 393 941, 400 1100 C 407 1259, 380 1521, 376 1605"/>
-              <path class="mm-route-line" d="M 837 1876 C 848 1874, 900 1894, 901 1866 C 902 1838, 889 1755, 840 1710 C 791 1665, 690 1641, 609 1598 C 528 1555, 414 1506, 357 1454 C 300 1402, 289 1325, 268 1284 C 247 1243, 256 1276, 233 1207 C 210 1138, 140 984, 130 869 C 120 754, 145 631, 170 520 C 195 409, 260 254, 278 201 C 288 276, 315 500, 335 650 C 355 800, 393 941, 400 1100 C 407 1259, 380 1521, 376 1605"/>
-            </svg>
-            <span class="mm-geo" style="left:73.8%;top:83.1%;--rot:22deg">티그리스강</span>
-            <span class="mm-geo" style="left:46.0%;top:84.3%;--rot:55deg">유프라테스강</span>
-            <span class="mm-geo mm-geo-region" style="left:65.3%;top:88.2%">메소포타미아</span>
-            <div class="mm-pins" id="mm-pins"></div>
-          </div>
-        </div>
-        <div class="mm-credit">지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정</div>
+        <button id="mm-more" class="mm-more" type="button" data-mm-more hidden>이 강의 책 지도·부록 지도 보기 ›</button>
+        <div id="mm-panels"></div>
         <div class="mm-pad" id="mm-pad" aria-hidden="true"></div>
       </div>
       <div class="mm-card" id="mm-card"></div>
@@ -2626,38 +2626,178 @@
   }
 
   /* ============================================================
-     지도 팝업 — 01 · 원역사 사건 지도 · 강의/부록 지도 페이지
+     지도 팝업 — 사건 핀 지도(01 원역사 · 02 족장사) · 강의/부록 지도 페이지
      ============================================================ */
-  var R01_EVENT_MAP = {
-    title: '01 · 원역사 사건 지도',
-    sub: '창세기 1~11장 · 순서별 사건',
-    pins: [
-      {
-        no: 1, x: 82.9, y: 92.0, side: 'left', tag: '에덴 · 네 강의 발원', chip: '에덴',
-        title: '에덴 · 네 강의 발원', scripture: '창세기 2장',
-        now: '메소포타미아 (티그리스·유프라테스강 유역, 이라크)', nowNote: '학설에 따라 상·하류 추정',
-        sum: '하나님께서 아담과 하와를 위해 에덴동산을 지어 주셨다. 에덴동산으로부터 비손강·기혼강·힛데겔강(티그리스강)·유프라테스강이 흘러나온다.',
-        photo: 'assets/geo/r01-eden.webp', photoAlt: '이라크 남부 메소포타미아 습지 — 갈대와 물소, 배가 있는 강 풍경',
-        photoCap: '이라크 남부 메소포타미아 습지 · 사진 Taisir Mahdi (CC BY-SA 4.0)'
-      },
-      {
-        no: 2, x: 27.6, y: 9.8, side: 'right', tag: '아라랏산 · 노아의 방주', chip: '아라랏산',
-        title: '아라랏산 · 노아의 방주', scripture: '창세기 6~9장',
-        now: '튀르키예 동부 아그리산 (해발 5,137m)', nowNote: '',
-        sum: '노아는 하나님께서 주신 설계도대로 고페르 나무로 방주를 지었다. 홍수 심판이 끝난 뒤 방주는 아라랏산 정상에 멈추었다.',
-        photo: 'assets/geo/r01-ararat.webp', photoAlt: '눈 덮인 튀르키예 아그리산(아라랏산) 전경',
-        photoCap: '튀르키예 아그리산(아라랏산) · 사진 Mdegirmenci38 (CC BY-SA 4.0)'
-      },
-      {
-        no: 3, x: 37.2, y: 78.7, side: 'right', tag: '시날 평지 · 바벨탑', chip: '시날 평지',
-        title: '시날 평지 · 바벨탑', scripture: '창세기 11장',
-        now: '이라크 바빌(Babil)주 고대 바빌론 일대', nowNote: '',
-        sum: '홍수 후 하나님의 뜻은 ‘가라(go)’였지만 사람들은 흩어지지 않으려고 하늘에 닿는 탑을 쌓았다. 하나님이 언어를 흩으신 바벨탑 사건 — ‘바벨’은 바벨론, ‘헛소리’라는 뜻이다.',
-        photo: 'assets/geo/r01-babel.webp', photoAlt: '이라크 바빌론 고대 도시 유적 — 진흙 벽돌 유적과 야자수',
-        photoCap: '이라크 바빌론 유적 (유네스코 세계유산) · 사진 Osama Shukir Muhammed Amin (CC BY-SA 4.0)'
-      }
-    ]
+  var EVENT_MAPS = {
+    r01: {
+      title: '01 · 원역사 사건 지도',
+      sub: '창세기 1~11장 · 순서별 사건',
+      compact: false,
+      panels: [
+        {
+          img: 'assets/geo/r01-map.webp?v=20261225-1505',
+          alt: '고대 근동 지형도 — 메소포타미아(티그리스·유프라테스강)에서 아라랏산, 바빌론까지',
+          aspect: '1010 / 2040',
+          viewBox: '0 0 1010 2040',
+          routes: [{ d: 'M 837 1876 C 848 1874, 900 1894, 901 1866 C 902 1838, 889 1755, 840 1710 C 791 1665, 690 1641, 609 1598 C 528 1555, 414 1506, 357 1454 C 300 1402, 289 1325, 268 1284 C 247 1243, 256 1276, 233 1207 C 210 1138, 140 984, 130 869 C 120 754, 145 631, 170 520 C 195 409, 260 254, 278 201 C 288 276, 315 500, 335 650 C 355 800, 393 941, 400 1100 C 407 1259, 380 1521, 376 1605' }],
+          geos: [
+            { x: 73.8, y: 83.1, rot: 22, text: '티그리스강' },
+            { x: 46.0, y: 84.3, rot: 55, text: '유프라테스강' },
+            { x: 65.3, y: 88.2, text: '메소포타미아', region: true }
+          ],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        }
+      ],
+      pins: [
+        {
+          panel: 0, no: 1, x: 82.9, y: 92.0, side: 'left', tag: '에덴 · 네 강의 발원', chip: '에덴',
+          title: '에덴 · 네 강의 발원', scripture: '창세기 2~4장',
+          now: '메소포타미아 (티그리스·유프라테스강 유역, 이라크)', nowNote: '학설에 따라 상·하류 추정',
+          sum: '하나님께서 아담과 하와를 위해 에덴동산을 지어 주셨고, 비손·기혼·힛데겔(티그리스)·유프라테스강이 흘러나온다. 쫓겨난 뒤 가인과 아벨이 났고, 가인이 아벨을 죽여 에덴 동쪽으로 떠나자 하나님은 셋으로 의인의 계보를 이으셨다(창 3~4장).',
+          photo: 'assets/geo/r01-eden.webp', photoAlt: '이라크 남부 메소포타미아 습지 — 갈대와 물소, 배가 있는 강 풍경',
+          photoCap: '이라크 남부 메소포타미아 습지 · 사진 Taisir Mahdi (CC BY-SA 4.0)'
+        },
+        {
+          panel: 0, no: 2, x: 27.6, y: 9.8, side: 'right', tag: '아라랏산 · 노아의 방주', chip: '아라랏산',
+          title: '아라랏산 · 노아의 방주', scripture: '창세기 6~9장',
+          now: '튀르키예 동부 아그리산 (해발 5,137m)', nowNote: '',
+          sum: '노아는 하나님께서 주신 설계도대로 고페르 나무로 방주를 지었다. 홍수 심판이 끝난 뒤 방주는 아라랏산 정상에 멈추었다.',
+          photo: 'assets/geo/r01-ararat.webp', photoAlt: '눈 덮인 튀르키예 아그리산(아라랏산) 전경',
+          photoCap: '튀르키예 아그리산(아라랏산) · 사진 Mdegirmenci38 (CC BY-SA 4.0)'
+        },
+        {
+          panel: 0, no: 3, x: 37.2, y: 78.7, side: 'right', tag: '시날 평지 · 바벨탑', chip: '시날 평지',
+          title: '시날 평지 · 바벨탑', scripture: '창세기 11장',
+          now: '이라크 바빌(Babil)주 고대 바빌론 일대', nowNote: '',
+          sum: '홍수 후 하나님의 뜻은 ‘가라(go)’였지만 사람들은 흩어지지 않으려고 하늘에 닿는 탑을 쌓았다. 하나님이 언어를 흩으신 바벨탑 사건 — ‘바벨’은 바벨론, ‘헛소리’라는 뜻이다.',
+          photo: 'assets/geo/r01-babel.webp', photoAlt: '이라크 바빌론 고대 도시 유적 — 진흙 벽돌 유적과 야자수',
+          photoCap: '이라크 바빌론 유적 (유네스코 세계유산) · 사진 Osama Shukir Muhammed Amin (CC BY-SA 4.0)'
+        }
+      ]
+    },
+    r02: {
+      title: '02 · 족장사 사건 지도',
+      sub: '창세기 12~36장 · 순서별 사건',
+      compact: true,
+      panels: [
+        {
+          img: 'assets/geo/r02-map.webp?v=20261225-1505',
+          alt: '고대 근동 지형도 — 갈대아 우르에서 하란, 가나안, 애굽 나일 삼각주까지',
+          aspect: '1200 / 598',
+          viewBox: '0 0 1200 598',
+          routes: [{ d: 'M 1129.1 505.1 C 1118.4 499.9, 1085.2 494.0, 1064.7 474.2 C 1044.1 454.3, 1025.6 410.3, 1006.1 386.0 C 986.6 361.6, 967.9 346.5, 947.7 327.8 C 927.6 309.2, 908.0 288.1, 885.2 274.2 C 862.4 260.3, 831.2 251.2, 811.1 244.5 C 791.0 237.7, 784.5 245.2, 764.5 233.5 C 744.5 221.8, 712.2 192.8, 691.2 174.2 C 670.3 155.7, 647.2 143.1, 638.8 122.3 C 630.4 101.4, 647.2 59.2, 640.7 49.2 C 634.3 39.1, 620.3 53.3, 600.1 61.9 C 579.9 70.6, 537.7 80.3, 519.5 101.1 C 501.3 121.8, 501.4 150.6, 491.0 186.4 C 480.6 222.2, 469.8 282.1, 457.2 315.7 C 444.5 349.2, 427.1 370.5, 415.2 387.5 C 403.3 404.4, 391.3 406.7, 385.6 417.5 C 380.0 428.3, 383.6 443.3, 381.2 452.3 C 378.7 461.3, 376.5 464.8, 371.1 471.7 C 365.7 478.5, 360.7 487.5, 348.9 493.4 C 337.2 499.3, 319.1 504.2, 300.7 507.2 C 282.2 510.3, 256.6 512.5, 238.2 511.9 C 219.8 511.2, 207.1 501.7, 190.3 503.2 C 173.4 504.8, 145.9 518.2, 137.0 521.2' }],
+          geos: [
+            { x: 20.1, y: 40.6, text: '지중해' },
+            { x: 65.9, y: 37.6, rot: 30, text: '유프라테스강' },
+            { x: 79.4, y: 38.0, rot: 58, text: '티그리스강' },
+            { x: 69.7, y: 32.7, text: '메소포타미아', region: true },
+            { x: 7.4, y: 78.1, text: '나일 삼각주' }
+          ],
+          zoombox: { x: 26.2, y: 63.5, w: 11.3, h: 23.7, label: '가나안 확대' },
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        },
+        {
+          caption: '가나안 확대 — 세겜 · 모리아산 · 헤브론 · 그랄·브엘세바 · 벧엘 · 얍복 나루',
+          img: 'assets/geo/r02-canaan.webp?v=20261225-1505',
+          alt: '가나안 확대 지형도 — 지중해 연안, 요단강과 사해, 사마리아~네게브',
+          aspect: '1200 / 1254',
+          viewBox: '0 0 1200 1254',
+          routes: [
+            { gray: true, d: 'M 994.3 38.5 C 982.3 70.1, 948.0 170.8, 922.0 228.0 C 896.0 285.2, 869.6 354.2, 838.5 381.6 C 807.4 408.9, 769.3 399.6, 735.5 392.1 C 701.6 384.6, 656.9 330.2, 635.5 336.5 C 614.2 342.8, 614.6 396.8, 607.2 430.0 C 599.8 463.3, 598.3 505.5, 591.0 536.0 C 583.8 566.5, 575.1 582.8, 563.8 613.2 C 552.5 643.5, 532.8 684.5, 523.3 718.2 C 513.7 752.0, 509.4 799.4, 506.6 815.7' },
+            { d: 'M 730.6 29.4 C 722.6 56.4, 698.4 140.0, 682.6 191.1 C 666.7 242.3, 647.5 287.2, 635.5 336.5 C 623.6 385.8, 617.7 435.7, 611.1 487.0 C 604.5 538.3, 604.6 604.3, 595.9 644.3 C 587.3 684.2, 574.3 698.2, 559.4 726.7 C 544.5 755.3, 532.2 784.7, 506.6 815.7 C 481.1 846.6, 438.6 880.5, 405.9 912.5 C 373.2 944.6, 340.1 979.7, 310.4 1008.0 C 280.7 1036.4, 258.4 1056.8, 227.7 1082.7 C 197.0 1108.5, 143.1 1149.9, 126.2 1163.4' }
+          ],
+          geos: [
+            { x: 20.1, y: 17.8, text: '지중해' },
+            { x: 66.9, y: 21.3, rot: 96, text: '요단강' },
+            { x: 62.7, y: 60.8, text: '사해' },
+            { x: 40.3, y: 15.8, text: '가나안', region: true },
+            { x: 33.4, y: 95.4, text: '→ 애굽' }
+          ],
+          legend: '오렌지 점선 — 아브라함·이삭의 길 (우르→하란→세겜→모리아산→헤브론→브엘세바→애굽) · 회색 점선 — 야곱의 귀향 (하란→얍복→세겜→벧엘→헤브론)',
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        }
+      ],
+      pins: [
+        {
+          panel: 0, no: 1, x: 94.1, y: 84.5, side: 'left', tag: '갈대아 우르 · 부르심', chip: '우르',
+          title: '갈대아 우르 · 보여줄 땅으로', scripture: '창세기 12:1~3',
+          now: '이라크 남부 디카르주 우르 유적', nowNote: '유프라테스강 하류 · 울리(C. T. Woolley) 발굴',
+          sum: '하나님께서 문명이 발달한 도시 갈대아 우르의 아브람에게 ‘보여줄 땅’으로 가라 하셨다. 아브람은 말씀에 순종해 고향을 떠나 약속의 땅 가나안으로 향했다.',
+          photo: 'assets/geo/r02-ur.webp', photoAlt: '이라크 우르의 고대 지구라트 유적 — 계단식 진흙 벽돌 신전',
+          photoCap: '이라크 우르 지구라트 유적 · 사진 Hardnfast (CC BY 3.0)'
+        },
+        {
+          panel: 0, no: 2, x: 53.4, y: 8.2, side: 'right', tag: '하란 · 야곱의 20년', chip: '하란',
+          title: '하란 · 야곱이 보낸 20년', scripture: '창세기 12장 · 24장 · 29~31장',
+          now: '튀르키예 샨리우르파주 하란', nowNote: '벌집 모양 흙집으로 남은 옛 고을',
+          sum: '우르에서 하란까지 직선거리 약 1,000km, 하란에서 가나안까지 약 800km. 하란에서 엘리에셀은 리브가를 데려오고, 야곱은 라반의 집에서 20년을 보낸 뒤 가나안으로 돌아갔다.',
+          photo: 'assets/geo/r02-haran.webp', photoAlt: '튀르키예 하란의 벌집 모양 흙집 마을',
+          photoCap: '튀르키예 하란의 벌집 흙집 · 사진 Dosseman (CC BY-SA 4.0)'
+        },
+        {
+          panel: 0, no: 9, x: 11.4, y: 87.2, side: 'right', tag: '애굽 · 입애굽과 출애굽 예고', chip: '애굽',
+          title: '애굽 · 입애굽과 출애굽 예고', scripture: '창세기 15:13~14',
+          now: '이집트 나일 삼각주 동부 (고센) 일대', nowNote: '훗날 요셉의 초청으로 야곱 가족이 내려간 땅',
+          sum: '하나님께서 아브람에게 “네 자손이 이방에서 객이 되어 사백 년 동안 네 자손을 괴롭히리니… 그 후에 네 자손이 큰 재물을 이끌고 나오리라”(창 15:13~14)고 입애굽과 출애굽을 미리 예고하셨다.',
+          photo: 'assets/geo/r02-egypt.webp', photoAlt: '이집트 나일 삼각주 — 푸른 농지와 나일강 사이의 도시 항공 사진',
+          photoCap: '이집트 나일 삼각주(데수크) · 사진 Bernard Dupont (CC BY-SA 2.0)'
+        },
+        {
+          panel: 1, no: 3, x: 53.0, y: 26.8, side: 'left', tag: '세겜 · 가나안 도착', chip: '세겜',
+          title: '세겜 · 이 땅을 네 자손에게', scripture: '창세기 12:6~7',
+          now: '요르단강 서안 나블루스 텔 발라타', nowNote: '고대 세겜 터',
+          sum: '아브람이 가나안에 도착한 곳에서 하나님께서 “내가 이 땅을 네 자손에게 주리라”(창 12:7) 하셨다. ‘가나안’은 훗날 예루살렘 성전으로 이어지는 하나님의 공간 경영이 시작된 땅이다.',
+          photo: 'assets/geo/r02-shechem.webp', photoAlt: '요르단강 서안 나블루스의 텔 발라타(고대 세겜) 전경',
+          photoCap: '요르단강 서안 텔 발라타(고대 세겜) · 사진 Avi1111 (CC BY-SA 4.0)'
+        },
+        {
+          panel: 1, no: 4, x: 49.7, y: 51.4, side: 'right', tag: '모리아산 · 이삭 번제', chip: '모리아산',
+          title: '모리아산 · 여호와 이레', scripture: '창세기 22:1~14',
+          now: '예루살렘 성전산 (모리아산)', nowNote: '다윗의 타작마당 · 솔로몬 성전이 세워진 곳',
+          sum: '아브라함은 사랑하는 아들 이삭을 데리고 사흘 길을 가 모리아산에서 번제로 드리려 했다. 순종한 아브라함과 이삭에게 하나님이 친히 제물을 준비하셨으니 ‘여호와 이레’다.',
+          photo: 'assets/geo/r02-moriah.webp', photoAlt: '예루살렘 성전산 남쪽 헤롯 시대 성벽과 고고학 공원',
+          photoCap: '예루살렘 성전산(모리아산) 남쪽 성벽 · 사진 Mujaddara (CC BY-SA 3.0)'
+        },
+        {
+          panel: 1, no: 5, x: 42.2, y: 65.0, side: 'left', tag: '헤브론 · 막벨라굴', chip: '헤브론',
+          title: '헤브론 · 막벨라굴에 묻힌 조상들', scripture: '창세기 23장 · 25장',
+          now: '팔레스타인 헤브론 구시가지', nowNote: '막벨라굴 위에 세워진 옛 성소 건물',
+          sum: '사라가 세상을 떠나자 아브라함은 헤브론의 막벨라굴을 사서 사라를 장사 지냈다. 이후 아브라함과 이삭도 이곳에 묻혀, 막벨라굴은 아브라함 가문의 장지가 된다.',
+          photo: 'assets/geo/r02-hebron.webp', photoAlt: '헤브론의 옛 성소 건물(막벨라굴) 외관 — 성벽과 미나렛',
+          photoCap: '헤브론 막벨라굴 성소 건물 · 사진 فاطمة معاوية عامر (CC BY-SA 4.0)'
+        },
+        {
+          panel: 1, no: 6, x: 25.9, y: 80.4, side: 'right', tag: '그랄·브엘세바 · 이삭', chip: '브엘세바',
+          title: '그랄·브엘세바 · 순종과 양보의 이삭', scripture: '창세기 26장',
+          now: '이스라엘 남부 브엘세바 텔', nowNote: '그랄은 가자 남동쪽 일대 · 텔 베에르셰바 고대 도시',
+          sum: '이삭은 흉년 중에도 애굽으로 내려가지 말라는 말씀대로 그랄에 머물러 100배의 결실을 거두었다. 우물을 메우는 시기에도 다투지 않고 양보하자, 그랄 백성이 화친을 청해 왔다.',
+          photo: 'assets/geo/r02-beersheba.webp', photoAlt: '이스라엘 텔 베에르셰바 고대 도시 유적 전경',
+          photoCap: '이스라엘 텔 베에르셰바 유적 · 사진 Mboesch (CC BY-SA 4.0)'
+        },
+        {
+          panel: 1, no: 7, x: 49.3, y: 42.7, side: 'left', tag: '벧엘 · 돌베개와 십일조', chip: '벧엘',
+          title: '벧엘 · 돌베개와 십일조', scripture: '창세기 28:10~22',
+          now: '요르단강 서안 베텐 (Beitin)', nowNote: '예루살렘 북쪽 약 17km · 본래 이름 루스',
+          sum: '빈손으로 하란에 가던 야곱이 돌베개를 베고 잔 자리에 하나님께서 ‘자손과 땅’의 약속과 임마누엘의 복을 주셨다. 야곱은 그 돌을 기둥으로 세워 벧엘이라 부르고 십일조를 서원했다.',
+          photo: 'assets/geo/r02-bethel.webp', photoAlt: '요르단강 서안 베텐(고대 벧엘)의 옛 탑 유적',
+          photoCap: '요르단강 서안 베텐(고대 벧엘) 옛 탑 유적 · 사진 Bukvoed (CC BY 4.0)'
+        },
+        {
+          panel: 1, no: 8, x: 69.9, y: 30.4, side: 'right', tag: '얍복 나루 · 이스라엘', chip: '얍복',
+          title: '얍복 나루 · 야곱, 이스라엘로', scripture: '창세기 32:22~32',
+          now: '요르단 나흐르 아즈자르카 (얍복강)', nowNote: '요단강 동쪽으로 흘러드는 강',
+          sum: '20년 만에 고향으로 돌아온 야곱은 얍복 나루에서 ‘이스라엘’이라는 새 이름을 받았다. 하나님의 은혜로 에서와 극적으로 화해했고, 이 이름은 훗날 이스라엘 나라의 이름이 된다.',
+          photo: 'assets/geo/r02-yabbok.webp', photoAlt: '요르단 얍복강(나흐르 아즈자르카)의 맑은 물과 초록 풀밭',
+          photoCap: '요르단 얍복강(나흐르 아즈자르카) · 사진 Verity Cridland (CC BY 2.0)'
+        }
+      ]
+    }
   };
+
+  function currentEventMap() {
+    var mm = state.mapModal;
+    return (mm && mm.mapId && EVENT_MAPS[mm.mapId]) || null;
+  }
 
   function openMapModal() {
     if (!state.authed || !state.current || $('viewer').hidden) return;
@@ -2666,6 +2806,7 @@
     var it = state.current;
     mm.open = true;
     mm.rid = it.id;
+    mm.mapId = it.id;
     mm.idx = 0;
     mm.sel = 0;
     mm.err = null;
@@ -2673,16 +2814,17 @@
     mm.appendixErr = false;
     $('map-modal').hidden = false;
     document.documentElement.style.overflow = 'hidden';
-    if (it.id === 'r01') {
-      mm.pages = [{ kind: 'events' }];
-      mmRender();
-      return;
-    }
+    var ev = EVENT_MAPS[it.id];
     var pages = [];
+    if (ev) pages.push({ kind: 'events' });
     (it.images || []).forEach(function (im) {
       if (im && im.id && im.id.indexOf('map') >= 0) pages.push({ kind: 'item', imgId: im.id });
     });
     mm.pages = pages;
+    if (ev && it.id === 'r01') {
+      mmRender();
+      return;
+    }
     function appendAppendix() {
       ((state.appendix && state.appendix.maps) || []).forEach(function (m) { mm.pages.push({ kind: 'appendix', mapId: m.id }); });
     }
@@ -2697,11 +2839,20 @@
       var had = mm.pages.length;
       appendAppendix();
       if (mm.idx >= mm.pages.length) mm.idx = 0;
-      if (!had && mm.pages.length) mmRenderDoc();
-      else mmUpdatePager();
+      var cur = mm.pages[mm.idx];
+      if (cur && cur.kind === 'events') {
+        mmUpdateMore();
+      } else if (!had && mm.pages.length) {
+        mmRenderDoc();
+      } else {
+        mmUpdatePager();
+      }
     }).catch(function () {
       mm.appendixErr = true;
-      if (mm.open && mm.rid === it.id && (!mm.pages || !mm.pages.length)) mmRenderDoc();
+      if (!mm.open || mm.rid !== it.id) return;
+      var cur = mm.pages && mm.pages[mm.idx];
+      if (cur && cur.kind === 'events') mmUpdateMore();
+      else if (!mm.pages || !mm.pages.length) mmRenderDoc();
     });
   }
 
@@ -2722,32 +2873,74 @@
     mmRenderDoc();
   }
 
+  function mmUpdateMore() {
+    var mm = state.mapModal;
+    var b = $('mm-more');
+    if (!b) return;
+    var n = ((mm.pages || []).length) - 1;
+    b.hidden = !(n > 0);
+    if (n > 0) b.textContent = '이 강의 책 지도·부록 지도 보기 (' + n + ') ›';
+  }
+
   function mmRenderEvents() {
+    var mm = state.mapModal;
+    var em = currentEventMap();
+    if (!em) return;
     $('mm-events').hidden = false;
     $('mm-doc').hidden = true;
-    $('mm-title').textContent = R01_EVENT_MAP.title;
-    $('mm-sub').textContent = R01_EVENT_MAP.sub;
-    var pins = R01_EVENT_MAP.pins;
-    var pinsEl = $('mm-pins'), chipsEl = $('mm-chips');
-    if (!pinsEl.children.length) {
-      var ph = '', ch = '';
+    $('mm-events').classList.toggle('compact', !!em.compact);
+    $('mm-title').textContent = em.title;
+    $('mm-sub').textContent = em.sub;
+    var pins = em.pins;
+    var sig = mm.mapId + '|' + mm.rid + '|' + em.pins.length;
+    if (mm.builtSig !== sig) {
+      mm.builtSig = sig;
+      var ph = '';
+      em.panels.forEach(function (p, pi) {
+        var routeHtml = (p.routes || []).map(function (r) {
+          return '<path class="mm-route-halo" d="' + r.d + '"/><path class="mm-route-line' + (r.gray ? ' mm-route-gray' : '') + '" d="' + r.d + '"/>';
+        }).join('');
+        var geoHtml = (p.geos || []).map(function (g) {
+          return '<span class="mm-geo' + (g.region ? ' mm-geo-region' : '') + '" style="left:' + g.x + '%;top:' + g.y + '%' + (g.rot ? ';--rot:' + g.rot + 'deg' : '') + '">' + esc(g.text) + '</span>';
+        }).join('');
+        var boxHtml = p.zoombox ? '<div class="mm-zoombox" style="left:' + p.zoombox.x + '%;top:' + p.zoombox.y + '%;width:' + p.zoombox.w + '%;height:' + p.zoombox.h + '%"><span>' + esc(p.zoombox.label) + '</span></div>' : '';
+        ph += '<div class="mm-panel">' +
+          (p.caption ? '<div class="mm-panel-cap">' + esc(p.caption) + '</div>' : '') +
+          '<div class="mm-map-frame"><div class="mm-map" style="aspect-ratio:' + p.aspect + '">' +
+            '<img class="mm-map-img" src="' + esc(p.img) + '" alt="' + esc(p.alt) + '" draggable="false">' +
+            '<svg class="mm-route" viewBox="' + p.viewBox + '" preserveAspectRatio="none" aria-hidden="true">' + routeHtml + '</svg>' +
+            geoHtml + boxHtml +
+            '<div class="mm-pins" data-panel="' + pi + '"></div>' +
+          '</div></div>' +
+          (p.legend ? '<div class="mm-legend">' + esc(p.legend) + '</div>' : '') +
+          (p.credit ? '<div class="mm-credit">' + esc(p.credit) + '</div>' : '') +
+        '</div>';
+      });
+      $('mm-panels').innerHTML = ph;
+      var ch = '';
       pins.forEach(function (p, i) {
-        ph += '<button type="button" class="mm-pin" data-pin="' + i + '" data-side="' + p.side + '" style="left:' + p.x + '%;top:' + p.y + '%" aria-label="' + esc(p.no + ' ' + p.title) + '" aria-pressed="false">' +
-          '<span class="mm-pin-no num">' + p.no + '</span><span class="mm-pin-tag">' + esc(p.tag) + '</span></button>';
+        var host = document.querySelector('#mm-panels .mm-pins[data-panel="' + (p.panel || 0) + '"]');
+        if (host) {
+          host.insertAdjacentHTML('beforeend',
+            '<button type="button" class="mm-pin" data-pin="' + i + '" data-side="' + (p.side || 'right') + '" style="left:' + p.x + '%;top:' + p.y + '%" aria-label="' + esc(p.no + ' ' + p.title) + '" aria-pressed="false">' +
+            '<span class="mm-pin-no num">' + p.no + '</span><span class="mm-pin-tag">' + esc(p.tag) + '</span></button>');
+        }
         ch += '<button type="button" class="mm-chip" data-chip="' + i + '" role="tab" aria-selected="false"><span class="mm-chip-no num">' + p.no + '</span>' + esc(p.chip) + '</button>';
       });
-      pinsEl.innerHTML = ph;
-      chipsEl.innerHTML = ch;
+      $('mm-chips').innerHTML = ch;
+      mmUpdateMore();
     }
-    mmSelect(state.mapModal.sel || 0, true);
+    mmSelect(mm.sel || 0, true);
   }
 
   function mmSelect(idx, fromOpen) {
-    var pins = R01_EVENT_MAP.pins;
+    var em = currentEventMap();
+    if (!em) return;
+    var pins = em.pins;
     if (!(idx >= 0 && idx < pins.length)) return;
     state.mapModal.sel = idx;
-    qsa('#mm-pins .mm-pin').forEach(function (b, i) {
-      var on = i === idx;
+    qsa('#mm-events .mm-pin').forEach(function (b, i) {
+      var on = Number(b.getAttribute('data-pin')) === idx;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -2756,6 +2949,12 @@
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    var chips = $('mm-chips');
+    var chip = chips && chips.querySelector('.mm-chip[data-chip="' + idx + '"]');
+    if (chips && chip) {
+      var tl = chip.offsetLeft - (chips.clientWidth - chip.offsetWidth) / 2;
+      try { chips.scrollTo({ left: Math.max(0, tl), behavior: fromOpen ? 'auto' : 'smooth' }); } catch (e) { chips.scrollLeft = Math.max(0, tl); }
+    }
     mmRenderCard(pins[idx]);
     mmLayoutPad();
     if (fromOpen) {
@@ -2790,7 +2989,7 @@
 
   function mmScrollToPin(idx, instant) {
     var sc = $('mm-scroll');
-    var pinEl = document.querySelector('#mm-pins .mm-pin[data-pin="' + idx + '"]');
+    var pinEl = document.querySelector('#mm-panels .mm-pin[data-pin="' + idx + '"]');
     if (!sc || !pinEl) return;
     var bodyH = $('mm-body').clientHeight;
     var bottomH = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0) + 10;
@@ -2809,10 +3008,13 @@
     var pages = mm.pages || [];
     var pager = $('mm-pager');
     if (!pager) return;
+    var off = (pages[0] && pages[0].kind === 'events') ? 1 : 0;
+    var docN = pages.length - off;
     var multi = pages.length > 1;
     pager.hidden = !multi;
     if (multi) {
-      $('mm-pg-count').textContent = Math.min(mm.idx + 1, pages.length) + ' / ' + pages.length;
+      var cur = mm.idx - off + 1;
+      $('mm-pg-count').textContent = Math.max(1, Math.min(cur, docN)) + ' / ' + docN;
       $('mm-prev').disabled = mm.idx <= 0;
       $('mm-next').disabled = mm.idx >= pages.length - 1;
     }
@@ -5666,7 +5868,8 @@
     $('mm-back').addEventListener('click', closeMapModal);
     $('mm-prev').addEventListener('click', function () { mmPageGo(-1); });
     $('mm-next').addEventListener('click', function () { mmPageGo(1); });
-    $('mm-pins').addEventListener('click', function (e) {
+    $('mm-more').addEventListener('click', function () { mmPageGo(1); });
+    $('mm-panels').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.mm-pin') : null;
       if (b) mmSelect(Number(b.getAttribute('data-pin')));
     });
@@ -5677,7 +5880,8 @@
     $('mm-card').addEventListener('click', function (e) {
       var ph = e.target.closest ? e.target.closest('[data-mm-photo]') : null;
       if (!ph) return;
-      var p = R01_EVENT_MAP.pins[state.mapModal.sel];
+      var em = currentEventMap();
+      var p = em && em.pins[state.mapModal.sel];
       if (p) openImgModalSrc(p.photo, p.photoAlt, p.title);
     });
     $('mm-doc-inner').addEventListener('click', function (e) {

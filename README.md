@@ -11,7 +11,7 @@
 
 - 이 저장소(public)에는 **껍데기 앱 코드만** 올립니다: `index.html`, 아이콘, `manifest.json`, CLI.
 - 책 본문 텍스트·크롭한 도식·삽화 이미지·낭독 오디오(MP3)는 **절대 이 저장소에 커밋하지 않습니다**. 모두 기존 Firebase 프로젝트 `fitness-log-bf1c3`의 Firestore에만 저장합니다.
-- 예외: `assets/geo/`의 01강 지도·현장 사진 4장(`r01-map/eden/ararat/babel.webp`)은 책 본문이 아닌 공개 라이선스 자료(Wikimedia Commons, CC BY-SA 4.0)라 저장소에 두며, 지도·사진 캡션에 출처를 표기합니다.
+- 예외: `assets/geo/`의 01·02강 지도·현장 사진 15장(`r01-map/eden/ararat/babel.webp`, `r02-map/canaan/ur/haran/shechem/moriah/hebron/beersheba/bethel/yabbok/egypt.webp`)은 책 본문이 아닌 공개 라이선스 자료(Wikimedia Commons, CC BY-SA 4.0 · CC BY · PD)라 저장소에 두며, 지도·사진 캡션에 출처를 표기합니다.
 - PIN은 평문 없이 salt+SHA-256 해시만 앱 코드에 두고, 통과 전에는 Firestore를 전혀 호출하지 않습니다.
 - `<meta name="app-version">` + `?v=<version>` 캐시 우회 자동 최신화(로드·포그라운드 복귀·30초 쿨다운).
 
