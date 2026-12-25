@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-0905">
+<meta name="app-version" content="20261225-1400">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -599,6 +599,13 @@
     --hl-blue: rgba(125, 184, 255, .42);
     --hl-pink: rgba(255, 139, 152, .42);
   }
+  /* ---------- 오디오 문단 싱크 하이라이트 (은은한 노란 형광펜) ----------
+     다크(#26262A 스페이스 그레이): 눈부심 없는 은은한 앰버/골드 틴트
+     라이트(#FFFFFF 카드): 부드러운 노란 형광펜 */
+  :root { --seg-hl: rgba(245, 196, 81, .18); }
+  html[data-theme="light"] { --seg-hl: rgba(255, 224, 102, .36); }
+  #v-content [data-seg] { border-radius: 8px; transition: box-shadow .22s ease; }
+  #v-content [data-seg].seg-reading-active { box-shadow: inset 0 0 0 999px var(--seg-hl); }
   #v-content { -webkit-user-select: text; user-select: text; }
   mark.hl {
     color: inherit; border-radius: 4px; padding: 1px 0; cursor: pointer;
@@ -1714,7 +1721,8 @@
     verLastCheck: 0,
     verChecking: false,
     toastTimer: null,
-    tts: { active: false, paused: false, loading: false, rate: 1, index: 0, chunks: [], utter: null, kind: null, audio: null, url: '', seeking: false, chapterIdx: -1, pendingSeek: 0, suppressUntil: 0, lastBookmarkSec: 0 },
+    tts: { active: false, paused: false, loading: false, rate: 1, index: 0, chunks: [], utter: null, kind: null, audio: null, url: '', seeking: false, chapterIdx: -1, pendingSeek: 0, suppressUntil: 0, lastBookmarkSec: 0, jumpSec: null, resumeSec: 0, resumeDur: 0, resumePage: -1 },
+    seg: { card: -1, idx: -1 },
     zoom: { scale: 1, tx: 0, ty: 0, drag: null, pinch: null, lastTap: 0 },
     hl: { pending: null, editing: null, color: 'yellow', barHoldUntil: 0, selTimer: null },
     bookmarkTimer: null,
@@ -2645,6 +2653,7 @@
       renderViewer(true);
       stopTtsAndClose();
       showErrorBanner('');
+      restoreAudioPosition();
     }).catch(function () {
       showToast('레시피를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
@@ -2722,6 +2731,7 @@
     });
     assignHlAnchors();
     applyHighlights();
+    assignSegBlocks();
     updateStepNav(defs, total);
 
     // scroll + animation
@@ -2736,6 +2746,7 @@
     updateDoneBtn();
     updateMemoDot();
     updateTtsBtnState();
+    refreshSegHighlightAfterRender();
   }
   // 흰 종이 흑백/단색 선화만 다크 모드 반전 대상(.img-scan)으로 표시.
   // 채도(max-min) 있는 컬러 픽셀 비율이 일정 이상(>12%)이거나 색기 있는 픽셀(tint>12)이 많으면
@@ -3301,12 +3312,17 @@
     var it = state.current;
     if (!it) return null;
     var a = state.tts.audio;
-    var audioSec = (state.tts.kind === 'mp3' && a && isFinite(a.currentTime)) ? Math.max(0, Math.floor(a.currentTime || 0)) : 0;
+    var hasAudio = (state.tts.kind === 'mp3' && a && isFinite(a.currentTime));
+    var audioSec = hasAudio ? Math.max(0, Math.floor(a.currentTime || 0)) : 0;
+    // 이어듣기 대기(로드 전 복원) 중에는 저장된 위치를 그대로 유지한다(같은 카드일 때).
+    if (!hasAudio && state.tts.resumeSec > 0 && state.tts.resumePage === state.step) audioSec = Math.max(0, Math.floor(state.tts.resumeSec));
+    var audioDur = (hasAudio && isFinite(a.duration) && a.duration > 0) ? Math.round(a.duration * 10) / 10 : (Number(state.tts.resumeDur) || 0);
     return {
       mode: state.mode === 'summary' ? 'summary' : 'full',
       page: Math.max(0, Number(state.step) || 0),
       total: stepDefs().length,
       audioSec: audioSec,
+      audioDur: audioDur,
       updatedAt: todayIso()
     };
   }
@@ -3318,6 +3334,8 @@
     bm[it.id] = snap;
     state.progress.bookmarks = bm;
     state.bookmarkDirty = true;
+    // localStorage 즉시 저장(프로필별 키) — 앱이 강제 종료돼도 마지막 오디오 위치가 남는다.
+    writeAudioPos({ recipeId: it.id, mode: snap.mode, page: snap.page, audioSec: snap.audioSec, duration: snap.audioDur || 0, updatedAt: snap.updatedAt });
     if (state.bookmarkTimer) { clearTimeout(state.bookmarkTimer); state.bookmarkTimer = null; }
     if (immediate) { flushBookmark(); return; }
     state.bookmarkTimer = setTimeout(function () { state.bookmarkTimer = null; flushBookmark(); }, 800);
@@ -4003,6 +4021,26 @@
       chapters: {
         summary: [0, 48.7, 125.1, 210.4, 210.4],
         full: [0, 137.6, 318.5, 378.4, 551.3, 637.6, 831.9, 911.9, 992.6]
+      },
+      segs: {
+        summary: [
+          [0.0, 9.4, 27.2, 37.1, 16.3],
+          [52.6, 70.7, 85.0, 97.8, 111.9],
+          [130.5, 147.7, 166.3, 183.2, 202.9],
+          [],
+          [210.4, 215.2, 226.0, 237.6, 247.6]
+        ],
+        full: [
+          [27.9, 33.3, 9.5, 45.4, 54.7, 64.7, 68.5, 106.3],
+          [137.6, 143.8, 150.8, 178.3, 233.0, 259.1, 289.5],
+          [318.5, 326.8, 330.4, 360.0],
+          [378.4, 387.8, 397.0, 457.4, 507.3, 531.8],
+          [551.3, 557.6, 566.1, 610.2, 623.3],
+          [637.6, 646.1, 652.1, 689.7, 731.9, 766.1, 805.8, 815.5],
+          [831.9, 837.9, 845.2, 879.5],
+          [911.9, 917.1, 925.4, 968.3],
+          [992.6, 998.6, 1000.2, 1006.4, 1008.6, 1034.6, 1038.1, 1081.6, 1083.3, 1083.3, 1096.7, 1139.5, 1141.5, 1148.1, 1152.0]
+        ]
       }
     },
     r02: {
@@ -4011,6 +4049,26 @@
       chapters: {
         summary: [0, 68.5, 153.5, 254.5, 254.5],
         full: [0, 165.8, 317.1, 586.2, 841.4, 928.4, 1102.6, 1398.5, 1547.6]
+      },
+      segs: {
+        summary: [
+          [0.0, 8.8, 41.6, 54.4, 14.6],
+          [72.5, 86.8, 104.3, 119.9, 137.9],
+          [155.0, 177.9, 193.4, 214.1, 234.3],
+          [],
+          [254.5, 259.1, 274.6, 293.6, 311.4, 329.6]
+        ],
+        full: [
+          [62.2, 71.1, 7.8, 88.2, 94.6, 105.6, 110.2],
+          [165.8, 175.5, 186.9, 207.6, 250.1, 293.5],
+          [317.1, 325.8, 332.7, 388.2, 427.3, 444.4, 482.4, 543.6, 565.0],
+          [586.2, 595.6, 602.9, 649.1, 665.0, 705.1, 740.8, 805.2],
+          [841.4, 851.4, 861.0, 880.8, 909.3],
+          [928.4, 936.3, 946.8, 982.4, 1022.4, 1059.8],
+          [1102.6, 1110.4, 1118.6, 1184.1, 1258.0, 1359.1],
+          [1398.5, 1407.8, 1417.5, 1475.7, 1506.8, 1532.9],
+          [1547.6, 1564.4, 1566.4, 1579.5, 1584.4, 1654.4, 1658.4, 1694.8, 1698.0, 1719.5, 1720.8, 1720.8, 1729.5, 1775.4, 1777.8, 1777.8, 1787.5]
+        ]
       }
     },
     r03: {
@@ -4019,6 +4077,25 @@
       chapters: {
         summary: [0, 56.3, 140.6, 245.5, 245.5],
         full: [0, 200.0, 300.4, 464.1, 606.2, 855.8, 1014.4, 1208.2]
+      },
+      segs: {
+        summary: [
+          [0.0, 9.6, 36.9, 49.0, 16.4],
+          [60.2, 74.0, 89.9, 104.6, 121.3],
+          [142.7, 164.7, 185.2, 204.8, 224.6],
+          [],
+          [245.5, 249.6, 264.9, 280.4, 294.8]
+        ],
+        full: [
+          [71.5, 78.3, 10.1, 84.4, 98.0, 106.3, 109.6],
+          [200.0, 207.1, 215.4, 287.9],
+          [300.4, 307.9, 317.3, 354.8, 417.2],
+          [464.1, 471.1, 480.2, 552.1],
+          [606.2, 617.2, 625.4, 639.2, 668.4, 688.2, 711.3, 754.9, 840.1],
+          [855.8, 863.6, 871.7, 885.7, 916.6, 954.5, 997.2],
+          [1014.4, 1020.6, 1027.0, 1086.0, 1124.5, 1164.3],
+          [1208.2, 1223.7, 1225.2, 1230.7, 1233.3, 1282.8, 1287.3, 1323.7, 1327.3, 1327.3, 1338.0, 1373.2, 1375.0, 1375.0, 1385.3]
+        ]
       }
     },
     r04: {
@@ -4027,6 +4104,26 @@
       chapters: {
         summary: [0, 81.1, 170.1, 263.4, 263.4],
         full: [0, 151.6, 286.3, 398.2, 548.1, 817.5, 1077.6, 1203.1, 1423.2]
+      },
+      segs: {
+        summary: [
+          [0.0, 11.9, 61.2, 70.7, 20.1],
+          [85.6, 103.0, 119.5, 137.0, 151.9],
+          [171.9, 189.2, 209.4, 225.6, 246.4],
+          [],
+          [263.4, 268.9, 285.0, 300.2, 318.8]
+        ],
+        full: [
+          [62.8, 70.5, 9.9, 76.2, 86.1, 98.1, 102.7],
+          [151.6, 159.4, 169.7, 209.5, 220.1, 271.1],
+          [286.3, 292.5, 301.7, 326.5],
+          [398.2, 406.6, 418.3, 455.3, 488.0, 507.9],
+          [548.1, 558.6, 569.5, 632.9, 661.6, 710.5, 789.1],
+          [817.5, 827.2, 836.7, 875.4, 917.3, 1001.6, 1041.5],
+          [1077.6, 1086.2, 1094.6, 1113.3, 1191.0],
+          [1203.1, 1210.8, 1221.6, 1257.4, 1285.4, 1320.5, 1355.7, 1387.8],
+          [1423.2, 1438.8, 1440.5, 1440.5, 1449.5, 1502.0, 1503.3, 1509.5, 1513.7, 1530.8, 1532.4, 1575.4, 1577.2, 1577.2, 1587.5]
+        ]
       }
     },
     r05: {
@@ -4035,6 +4132,26 @@
       chapters: {
         summary: [0, 80.8, 201.2, 327.6, 327.6],
         full: [0, 170.2, 307.1, 441.4, 583.6, 837.7, 1000.8, 1179.2, 1304.0]
+      },
+      segs: {
+        summary: [
+          [0.0, 11.8, 54.2, 71.9, 20.8],
+          [88.6, 108.9, 131.8, 152.9, 177.1],
+          [205.1, 229.7, 257.6, 279.0, 302.9],
+          [],
+          [327.6, 332.8, 351.2, 361.9, 380.9]
+        ],
+        full: [
+          [63.0, 65.5, 10.2, 71.3, 85.4, 94.0, 99.3],
+          [170.2, 176.3, 185.9, 197.6, 235.8, 293.1],
+          [307.1, 317.2, 324.7, 393.5, 426.3],
+          [441.4, 454.3, 465.7, 508.7, 549.4],
+          [583.6, 593.6, 593.6, 606.9, 650.2, 700.9, 727.8, 731.2, 784.0],
+          [837.7, 847.5, 858.5, 889.8, 950.1],
+          [1000.8, 1009.4, 1023.5, 1094.5, 1126.9, 1155.7],
+          [1179.2, 1190.5, 1199.3, 1224.3, 1268.0, 1298.1],
+          [1304.0, 1320.5, 1322.8, 1327.8, 1330.9, 1346.8, 1378.0, 1406.0, 1437.4, 1438.8, 1498.1, 1499.2, 1499.2, 1508.9, 1553.0, 1554.8, 1554.8, 1562.5]
+        ]
       }
     }
   };
@@ -4086,6 +4203,208 @@
       else break;
     }
     return idx;
+  }
+
+  /* ============================================================
+     오디오 문단 싱크 — 카드 안 읽기 블록(data-seg)별 시작 초 매핑 · 노란 형광펜 · 문단 탭 점프
+     매핑은 Firestore bible_recipe_items/rNN.audioSegs[mode][card] 에 있고,
+     없으면 AUDIO_TRACKS[rid].segs[mode][card] 정적 폴백을 쓴다.
+     (카드별 블록 셀렉터 순서는 build_segs.py 의 카드 블록 목록과 같다)
+     ============================================================ */
+  var SEG_SELECTOR = {
+    cover: '.cover-title, .cover-oneliner, .ba-card.from, .ba-card.to, .cover-keyverse',
+    story: '.story-item',
+    points: '.point-card',
+    crossSummary: '.sec-head .sec-title, .csum-body',
+    overview: '.meta-row, .ov-quote, .ba-card.from, .ba-card.to, .tong-quote .tq-label, .tong-quote .para',
+    section: '.sec-head .sec-title, .keyline, p.para',
+    cross: '.cross-title, .stage-head, .stage-sum, .cross-item h4, .cross-item p.para'
+  };
+  function segKindOfCard(card) {
+    var s = (card && card.getAttribute('data-step')) || '';
+    if (SEG_SELECTOR[s]) return s;
+    return s.indexOf('section-') === 0 ? 'section' : '';
+  }
+  function audioSegsFor(it, mode) {
+    if (!it || !it.id) return null;
+    if (it.audioSegs && it.audioSegs[mode] && it.audioSegs[mode].length) return it.audioSegs[mode];
+    var m = AUDIO_TRACKS[it.id];
+    return (m && m.segs && m.segs[mode]) || null;
+  }
+  function segTimesFor(cardIdx) {
+    var it = state.current;
+    if (!it) return null;
+    var all = audioSegsFor(it, state.mode);
+    if (!all || cardIdx < 0 || cardIdx >= all.length) return null;
+    var arr = all[cardIdx];
+    return (arr && arr.length) ? arr : null;
+  }
+  function segElement(cardIdx, segIdx) {
+    return document.querySelector('#v-content .step-card[data-card-idx="' + cardIdx + '"] [data-seg="' + segIdx + '"]');
+  }
+  function assignSegBlocks() {
+    qsa('#v-content .step-card').forEach(function (card) {
+      var sel = SEG_SELECTOR[segKindOfCard(card)];
+      if (!sel) return;
+      qsa(sel, card).forEach(function (el, i) { el.setAttribute('data-seg', String(i)); });
+    });
+  }
+  function clearSegHighlight() {
+    qsa('#v-content .seg-reading-active').forEach(function (el) { el.classList.remove('seg-reading-active'); });
+    state.seg.card = -1;
+    state.seg.idx = -1;
+  }
+  function activeSegAt(cardIdx, t) {
+    var times = segTimesFor(cardIdx);
+    if (!times) return -1;
+    var best = -1, bestT = -1e9;
+    for (var i = 0; i < times.length; i++) {
+      var st = times[i];
+      if (st == null) continue;
+      if (st <= t + 0.15 && (st > bestT + 1e-6 || (Math.abs(st - bestT) < 1e-6 && i > best))) { bestT = st; best = i; }
+    }
+    if (best >= 0) return best;
+    // 첫 문단 시작 전이면 가장 이른 블록
+    var minI = -1, minT = 1e9;
+    for (var j = 0; j < times.length; j++) { if (times[j] != null && times[j] < minT) { minT = times[j]; minI = j; } }
+    return minI;
+  }
+  function scrollToSegEl(el, center) {
+    if (!el) return;
+    var sel = window.getSelection ? window.getSelection() : null;
+    if (sel && !sel.isCollapsed) return;
+    try {
+      if (center) { el.scrollIntoView({ block: 'center', behavior: 'auto' }); return; }
+      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } catch (e) {}
+  }
+  function maybeFollowSeg(cardIdx, segIdx) {
+    if (!state.tts.active || state.tts.paused) return;   // 재생 중일 때만 부드럽게 따라감
+    var el = segElement(cardIdx, segIdx);
+    if (!el) return;
+    var sc = $('v-scroll');
+    if (!sc) return;
+    try {
+      var er = el.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+      if (er.top < sr.top + 12 || er.bottom > sr.bottom - 84) scrollToSegEl(el, false);
+    } catch (e) {}
+  }
+  function updateSegHighlight(t) {
+    if (!state.viewerOpen || !state.current) return;
+    var chapters = audioChaptersFor(state.current, state.mode);
+    if (!chapters) { clearSegHighlight(); return; }
+    t = Math.max(0, Number(t) || 0);
+    var cardIdx = chapterIndexAt(chapters, t);
+    if (!segTimesFor(cardIdx)) { clearSegHighlight(); return; }
+    var segIdx = activeSegAt(cardIdx, t);
+    if (segIdx < 0) { clearSegHighlight(); return; }
+    if (cardIdx === state.seg.card && segIdx === state.seg.idx) { maybeFollowSeg(cardIdx, segIdx); return; }
+    qsa('#v-content .seg-reading-active').forEach(function (el) { el.classList.remove('seg-reading-active'); });
+    state.seg.card = cardIdx;
+    state.seg.idx = segIdx;
+    var el = segElement(cardIdx, segIdx);
+    if (!el) return;
+    el.classList.add('seg-reading-active');
+    maybeFollowSeg(cardIdx, segIdx);
+  }
+  function refreshSegHighlightAfterRender() {
+    var a = state.tts.audio;
+    if (state.tts.kind === 'mp3' && a) { updateSegHighlight(a.currentTime || 0); return; }
+    if (state.tts.resumeSec > 0) { updateSegHighlight(state.tts.resumeSec); return; }
+    clearSegHighlight();
+  }
+  function jumpToSeg(cardIdx, segIdx) {
+    var it = state.current;
+    if (!it) return;
+    var times = segTimesFor(cardIdx);
+    if (!times || times[segIdx] == null) return;
+    var t = Math.max(0, Number(times[segIdx]) || 0);
+    var key = audioTrackFor(it, state.mode);
+    if (!key) return;
+    var a = state.tts.audio;
+    var chapters = audioChaptersFor(it, state.mode);
+    if (state.tts.kind === 'mp3' && a && state.tts.url === key) {
+      state.tts.suppressUntil = Date.now() + 900;
+      if (chapters) state.tts.chapterIdx = chapterIndexAt(chapters, t);
+      state.tts.pendingSeek = (a.readyState < 1) ? t : 0;
+      try { a.currentTime = t; } catch (e) {}
+      if (!state.tts.active || state.tts.paused) {
+        state.tts.active = true;
+        state.tts.paused = false;
+        var pr = null;
+        try { pr = a.play(); } catch (e) {}
+        if (pr && pr.catch) pr.catch(function () { state.tts.paused = true; updateTtsUI(); });
+      }
+      syncAudioBar();
+      updateSegHighlight(t);
+      updateTtsUI();
+      return;
+    }
+    // 아직 로드 전(또는 이어듣기 대기) → 이 시각으로 로드한 뒤 그 초부터 바로 재생
+    state.tts.jumpSec = t;
+    startTtsForCurrent();
+  }
+
+  /* ---------- 마지막 오디오 위치 — localStorage(프로필별) + Firestore bookmarks ---------- */
+  var LS_AUDIO_POS = 'bible_recipe_audio_pos_v1';
+  function audioPosStorageKey() { return isWife() ? LS_AUDIO_POS + '_wife' : LS_AUDIO_POS; }
+  function readAudioPos() {
+    try {
+      var o = JSON.parse(localStorage.getItem(audioPosStorageKey()) || 'null');
+      return (o && typeof o === 'object') ? o : null;
+    } catch (e) { return null; }
+  }
+  function writeAudioPos(obj) { try { localStorage.setItem(audioPosStorageKey(), JSON.stringify(obj)); } catch (e) {} }
+  function savedAudioPosFor(rid, mode) {
+    var bm = bookmarkFor(rid);
+    var bmOk = !!(bm && bm.mode === mode);
+    var bmSec = bmOk ? Math.max(0, Number(bm.audioSec) || 0) : 0;
+    var bmDur = bmOk ? Math.max(0, Number(bm.audioDur) || 0) : 0;
+    var ls = readAudioPos();
+    var lsOk = !!(ls && ls.recipeId === rid && ls.mode === mode);
+    var lsSec = lsOk ? Math.max(0, Number(ls.audioSec) || 0) : 0;
+    var lsDur = lsOk ? Math.max(0, Number(ls.duration) || 0) : 0;
+    if (lsSec > 0) return { sec: lsSec, dur: lsDur || bmDur };
+    return { sec: bmSec, dur: bmDur };
+  }
+  function saveAudioPosOnHide() {
+    if (!state.authed) return;
+    var a = state.tts.audio;
+    if (state.viewerOpen && state.current && state.tts.kind === 'mp3' && a && isFinite(a.currentTime)) {
+      applyBookmark(currentBookmarkSnapshot(), true);
+      return;
+    }
+    flushBookmark();
+  }
+  // 앱 재오픈·새로고침 후 레시피에 들어오면: 마지막 페이지 + 그 위치의 문단 형광펜 + 플레이어 시간을 바로 세팅.
+  // (iOS 자동재생 차단 — ▶ 를 누르면 저장된 초부터 로드 후 바로 이어 재생)
+  function restoreAudioPosition() {
+    var it = state.current;
+    if (!it || !state.viewerOpen) return;
+    state.tts.resumeSec = 0;
+    state.tts.resumeDur = 0;
+    state.tts.resumePage = -1;
+    state.tts.jumpSec = null;
+    var key = audioTrackFor(it, state.mode);
+    if (!key) { clearSegHighlight(); return; }
+    var saved = savedAudioPosFor(it.id, state.mode);
+    if (!(saved.sec > 0)) { clearSegHighlight(); return; }
+    state.tts.resumeSec = saved.sec;
+    state.tts.resumeDur = saved.dur || 0;
+    state.tts.resumePage = state.step;
+    $('tts-label').textContent = (it.title || '통성경') + ' · ' + (state.mode === 'summary' ? '핵심 요약' : '전체 본문');
+    var seek = $('ab-seek'), tm = $('ab-time');
+    var dur = saved.dur || 0;
+    if (seek) {
+      if (dur > 0) { seek.max = Math.floor(dur * 10) / 10; seek.value = Math.min(saved.sec, dur); seek.disabled = false; }
+      else { seek.max = 100; seek.value = 0; seek.disabled = true; }
+    }
+    if (tm) tm.textContent = formatClock(saved.sec) + ' / ' + (dur > 0 ? formatClock(dur) : formatClock(saved.sec));
+    paintSeek(dur > 0 ? saved.sec / dur : 0);
+    openTray();
+    updateSegHighlight(saved.sec);
+    if (state.seg.card >= 0 && state.seg.idx >= 0) scrollToSegEl(segElement(state.seg.card, state.seg.idx), true);
+    updateTtsUI();
   }
   // Firestore(bible_recipe_audio) 청크 병렬 GET → base64 → Uint8Array → Blob(mp3) → Blob URL.
   // 한 번 받은 URL은 세션 내내 재사용한다. 문서가 없으면 null(→ 기기 음성 폴백).
@@ -4178,10 +4497,24 @@
     var key = audioTrackFor(it, state.mode);
     if (!key) { showToast('성우 오디오 준비 중입니다'); return; }
     var reqIt = it, reqMode = state.mode, reqIdx = state.step;
-    // 자동 책갈피: 저장된 audioSec 이 있으면 그 지점부터 이어 재생. 0이거나 끝까지 들었으면 이 페이지 시작 시각부터.
-    var bm = bookmarkFor(reqIt.id);
-    var savedSec = (bm && bm.mode === reqMode) ? Math.max(0, Number(bm.audioSec) || 0) : 0;
-    var startSec = savedSec > 0 ? savedSec : chapterStartFor(reqIt, reqMode, reqIdx);
+    // 자동 책갈피: 저장된 audioSec(또는 문단 탭 점프 시각)이 있으면 그 지점부터 이어 재생.
+    // 0이거나 끝까지 들었으면 이 페이지 시작 시각부터. (저장 위치: localStorage + Firestore bookmarks 최신)
+    var saved = savedAudioPosFor(reqIt.id, reqMode);
+    var savedSec = saved.sec;
+    var jumpSec = (state.tts.jumpSec != null) ? Math.max(0, Number(state.tts.jumpSec) || 0) : null;
+    state.tts.jumpSec = null;
+    var chapters = audioChaptersFor(reqIt, reqMode);
+    var startSec;
+    if (jumpSec != null) startSec = jumpSec;
+    else if (savedSec > 0) startSec = savedSec;
+    else startSec = chapterStartFor(reqIt, reqMode, reqIdx);
+    if (chapters && jumpSec == null && savedSec > 0) {
+      // 저장 시각이 현재 카드 챕터 밖이면 카드 시작 시각으로 보정
+      var cs = Number(chapters[clamp(reqIdx, 0, chapters.length - 1)]) || 0;
+      var ce = (reqIdx + 1 < chapters.length) ? Number(chapters[reqIdx + 1]) : Infinity;
+      if (startSec < cs - 0.25 || startSec >= ce - 0.05) startSec = cs;
+    }
+    var startIdx = (jumpSec != null && chapters) ? chapterIndexAt(chapters, startSec) : reqIdx;
     var seq = ++audioLoadSeq;
     state.tts.loading = true;
     state.tts.kind = 'loading';
@@ -4194,7 +4527,7 @@
       if (seq !== audioLoadSeq) return;
       state.tts.loading = false;
       if (!state.viewerOpen || state.current !== reqIt || state.mode !== reqMode) { state.tts.kind = null; updateTtsUI(); return; }
-      if (blobUrl) startAudioTts(key, blobUrl, reqIdx, startSec);
+      if (blobUrl) startAudioTts(key, blobUrl, startIdx, startSec);
       else { state.tts.kind = null; updateTtsUI(); showToast('성우 오디오 준비 중입니다'); }
     }).catch(function () {
       if (seq !== audioLoadSeq) return;
@@ -4281,20 +4614,24 @@
         state.tts.pendingSeek = 0;
       }
       syncAudioBar();
+      updateSegHighlight(state.tts.pendingSeek > 0 ? state.tts.pendingSeek : (a.currentTime || 0));
     });
     a.addEventListener('seeked', function () {
       if (state.tts.audio !== a) return;
       state.tts.pendingSeek = 0;
       syncAudioBar();
       followChapter(a);
+      updateSegHighlight(a.currentTime || 0);
+      if (state.viewerOpen && state.current) applyBookmark(currentBookmarkSnapshot(), true);
     });
     a.addEventListener('timeupdate', function () {
       if (state.tts.audio !== a) return;
       syncAudioBar();
       followChapter(a);
-      // 자동 책갈피: 재생 중 5초 간격으로 audioSec 저장 (800ms 디바운스)
+      updateSegHighlight(a.currentTime || 0);
+      // 자동 책갈피: 재생 중 2초마다 현재 위치 저장 (localStorage 즉시 + Firestore 800ms 디바운스)
       var t = Math.floor(a.currentTime || 0);
-      if (state.viewerOpen && t - (state.tts.lastBookmarkSec || 0) >= 5) {
+      if (state.viewerOpen && t - (state.tts.lastBookmarkSec || 0) >= 2) {
         state.tts.lastBookmarkSec = t;
         scheduleBookmarkSave();
       }
@@ -4305,6 +4642,7 @@
       state.tts.active = true;
       state.tts.paused = false;
       updateTtsUI();
+      updateSegHighlight(a.currentTime || 0);
     });
     a.addEventListener('pause', function () {
       if (state.tts.audio !== a || !state.tts.active) return;
@@ -4361,6 +4699,11 @@
     state.tts.pendingSeek = 0;
     state.tts.suppressUntil = 0;
     state.tts.lastBookmarkSec = 0;
+    state.tts.jumpSec = null;
+    state.tts.resumeSec = 0;
+    state.tts.resumeDur = 0;
+    state.tts.resumePage = -1;
+    clearSegHighlight();
     if (a) {
       try { a.pause(); } catch (e) {}
       try { a.removeAttribute('src'); a.load(); } catch (e) {}
@@ -4419,7 +4762,7 @@
       b.setAttribute('aria-pressed', Number(b.getAttribute('data-rate')) === state.tts.rate ? 'true' : 'false');
     });
     var tb = $('tts-btn');
-    var on = state.tts.active || state.tts.loading;
+    var on = state.tts.active || state.tts.loading || (state.tts.resumeSec > 0 && !state.tts.audio);
     if (tb) { tb.classList.toggle('active', on); tb.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   }
 
@@ -4809,6 +5152,7 @@
       state.tts.suppressUntil = Date.now() + 800;
       try { a.currentTime = t; } catch (e) {}
       syncAudioBar();
+      updateSegHighlight(t);
     });
 
     // 본문 클릭 (형광펜 메모 / 다음 카드 피크 / 도식 확대)
@@ -4824,7 +5168,18 @@
       var peek = e.target.closest ? e.target.closest('[data-peek-next]') : null;
       if (peek) { goStep(state.step + 1, 'next'); return; }
       var t = e.target.closest ? e.target.closest('[data-zoom]') : null;
-      if (t) openImgModal(t.getAttribute('data-zoom'));
+      if (t) { openImgModal(t.getAttribute('data-zoom')); return; }
+      // 문단 탭 점프: 드래그 선택 중·버튼/링크/형광펜 배지 클릭이 아니면 그 문단의 시작 초로 시크·재생
+      var segEl = e.target.closest ? e.target.closest('[data-seg]') : null;
+      if (segEl) {
+        var sel2 = window.getSelection ? window.getSelection() : null;
+        if (sel2 && !sel2.isCollapsed) return;
+        if (e.target.closest('button, a, input, select, textarea, summary')) return;
+        var cardEl = segEl.closest('.step-card');
+        var cIdx = cardEl ? Number(cardEl.getAttribute('data-card-idx')) : state.step;
+        var sIdx = Number(segEl.getAttribute('data-seg'));
+        if (isFinite(cIdx) && isFinite(sIdx)) jumpToSeg(cIdx, sIdx);
+      }
     });
 
     // 형광펜 플로팅 바 · 메모 모달
@@ -4943,6 +5298,10 @@
       maybeAutoFaceId();
     });
     initAutoUpdate();
+    window.addEventListener('pagehide', saveAudioPosOnHide);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') saveAudioPosOnHide();
+    });
     try { $('pin-input').focus(); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
