@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-1505">
+<meta name="app-version" content="20261225-1535">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1375,7 +1375,7 @@
 
   /* ---- 01 · 원역사 사건 지도 ---- */
   .mm-events { position: absolute; inset: 0; }
-  .mm-scroll { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 10px 12px 0; }
+  .mm-scroll { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 16px 12px 0; }
   .mm-map-frame { position: relative; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; background: #F1EDE2; }
   .mm-map { position: relative; width: 100%; aspect-ratio: 1010 / 2040; }
   .mm-panel + .mm-panel { margin-top: 12px; }
@@ -2688,9 +2688,9 @@
           routes: [{ d: 'M 1129.1 505.1 C 1118.4 499.9, 1085.2 494.0, 1064.7 474.2 C 1044.1 454.3, 1025.6 410.3, 1006.1 386.0 C 986.6 361.6, 967.9 346.5, 947.7 327.8 C 927.6 309.2, 908.0 288.1, 885.2 274.2 C 862.4 260.3, 831.2 251.2, 811.1 244.5 C 791.0 237.7, 784.5 245.2, 764.5 233.5 C 744.5 221.8, 712.2 192.8, 691.2 174.2 C 670.3 155.7, 647.2 143.1, 638.8 122.3 C 630.4 101.4, 647.2 59.2, 640.7 49.2 C 634.3 39.1, 620.3 53.3, 600.1 61.9 C 579.9 70.6, 537.7 80.3, 519.5 101.1 C 501.3 121.8, 501.4 150.6, 491.0 186.4 C 480.6 222.2, 469.8 282.1, 457.2 315.7 C 444.5 349.2, 427.1 370.5, 415.2 387.5 C 403.3 404.4, 391.3 406.7, 385.6 417.5 C 380.0 428.3, 383.6 443.3, 381.2 452.3 C 378.7 461.3, 376.5 464.8, 371.1 471.7 C 365.7 478.5, 360.7 487.5, 348.9 493.4 C 337.2 499.3, 319.1 504.2, 300.7 507.2 C 282.2 510.3, 256.6 512.5, 238.2 511.9 C 219.8 511.2, 207.1 501.7, 190.3 503.2 C 173.4 504.8, 145.9 518.2, 137.0 521.2' }],
           geos: [
             { x: 20.1, y: 40.6, text: '지중해' },
-            { x: 65.9, y: 37.6, rot: 30, text: '유프라테스강' },
-            { x: 79.4, y: 38.0, rot: 58, text: '티그리스강' },
-            { x: 69.7, y: 32.7, text: '메소포타미아', region: true },
+            { x: 66.5, y: 39.0, rot: 30, text: '유프라테스강' },
+            { x: 80.8, y: 39.0, rot: 58, text: '티그리스강' },
+            { x: 62.5, y: 24.0, text: '메소포타미아', region: true },
             { x: 7.4, y: 78.1, text: '나일 삼각주' }
           ],
           zoombox: { x: 26.2, y: 63.5, w: 11.3, h: 23.7, label: '가나안 확대' },
@@ -2793,6 +2793,10 @@
       ]
     }
   };
+  // 핀·하단 칩·이동 순서는 선언 순서와 무관하게 항상 번호(no) 오름차순 1→2→3…으로 정렬한다.
+  Object.keys(EVENT_MAPS).forEach(function (k) {
+    EVENT_MAPS[k].pins.sort(function (a, b) { return a.no - b.no; });
+  });
 
   function currentEventMap() {
     var mm = state.mapModal;
@@ -2996,6 +3000,9 @@
     var visible = Math.max(180, bodyH - bottomH);
     var scRect = sc.getBoundingClientRect(), pRect = pinEl.getBoundingClientRect();
     var pinY = pRect.top + pRect.height / 2 - scRect.top + sc.scrollTop;
+    // 핀이 이미 화면에 다 보이면 스크롤하지 않는다 — 조금만 내려가도 맨 위 '책 지도·부록 지도 보기' 버튼 윗부분이 잘린다.
+    var pinView = pinY - sc.scrollTop;
+    if (pinView >= pRect.height / 2 + 10 && pinView <= visible - pRect.height / 2 - 10) return;
     var target = clamp(pinY - visible * 0.46, 0, Math.max(0, sc.scrollHeight - sc.clientHeight));
     try {
       if (instant) sc.scrollTop = target;
