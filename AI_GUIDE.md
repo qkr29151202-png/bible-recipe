@@ -66,7 +66,8 @@
 - 문서 전체 1MB 미만 확인(`recipe_quick.py upload`가 검사).
 - **`quiz` (읽기 확인 퀴즈)**: 레시피마다 `{ q, options[4], answer(0~3), explain }` 7~8문제를 `bible_recipe_items/rNN` 문서에만 둔다(공개 `index.html`에 문제를 하드코딩하지 않는다 — 저작권·껍데기 원칙). 지엽적/억지 문제 금지, 그 강의의 핵심 흐름·인물·사건·언약·교훈 위주로 본문 팩트에서만 낸다. 앱은 마지막 페이지에서 `✓`를 누르면 그 `quiz`에서 **랜덤 5문제**(문제·선지 순서 섞음, 5문제 전부 답해야 채점)를 내고 **5/5(100%)를 맞혀야만** `completed[id].count + 1`·`bookmarks[id].page = 0` 으로 N독 완료한다. 하나라도 틀리면 틀린 문제 표시·정답·`explain` 힌트를 보여 주고 `본문 다시 읽으러 가기`로 모달만 닫는다(다시 마지막 페이지에서 `✓` → 새 랜덤 5문제). `quiz`가 없는 레시피는 완료 확인 모달만 뜬다.
 - **`sections[].flows` (네이티브 세로 스텝 카드)**: 책 속 스캔 흐름 도식(예: r05 `img_sinai_camp` 애굽 → 출애굽 → 시내산)은 이미지로 넣지 않고 `flows`로 데이터화한다. `nativeFlowHtml(fl)`가 1px 테두리 세로 스텝 카드(`.n-flow-wrap`·`.n-flow-step`·`.n-flow-node` 01·02·03 → 1px 세로선·아래 화살촉 → `.n-flow-card`)로 그리며, 문단 `afterParagraph` 뒤에 삽입된다(범위 밖이면 맨 끝). `steps[].label`은 큰 제목, `sub`는 기간·장소, `text`는 설명, `ref`는 작은 각주. 화이트/스페이스 그레이 토큰(`--card`·`--line`·`--line-strong`·`--ground`)만 써서 라이트·다크 모두 1px 미니멀 톤을 유지한다.
-
+- **`sections[].trees` (네이티브 계층 구조 카드)**: 책 속 스캔 구조 도식(예: r03 `img_joseph` 요셉 이야기 — 창세기 → 족장(원역사 창 1~11장 · 요셉 이야기 연결 다리 창세기의 약 30%) → 출애굽(민족))은 이미지로 넣지 않고 `trees`로 데이터화한다. `nativeTreeHtml(tn)`가 1px 레일 트리(`.n-tree-wrap`·`.nt-root`·`.nt-children`·`.nt-item`)로 그리며 문단 `afterParagraph` 뒤에 삽입된다(범위 밖이면 맨 끝). 스키마: `{ id, afterParagraph, kicker?, title?, lead?, root:{ label, text?, children?:[{ label, text?, children?:[…] }] }, caption? }`. `root.children`은 재귀적으로 중첩(깊이 제한 없음).
+- **스캔 타임라인(`img_timeline`)**: 네이티브 타임라인 전환 이후 `images[]`에서 제거했다(2026-12-25). `renderDiagramsCard`는 `img_timeline` 이미지 존재 여부와 무관하게 `nativeTimelineHtml(it)`를 그린다.
 ### `bible_recipe_audio/{key}_meta`, `{key}_0..{count-1}`
 ```
 {key}_meta      : { key, count, mime: "audio/mpeg", totalBytes, chunkChars: 650000, b64Chars, sha256, source, updatedAt }

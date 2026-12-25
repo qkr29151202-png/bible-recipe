@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-0840">
+<meta name="app-version" content="20261225-0905">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -716,14 +716,14 @@
   /* image zoom modal */
   .img-modal { position: fixed; inset: 0; z-index: 100; background: rgba(6, 6, 8, .94); display: flex; flex-direction: column; }
   html[data-theme="light"] .img-modal { background: rgba(20, 18, 14, .94); }
-  .im-top { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 6px) 14px 6px; color: #F6F2E9; }
-  .im-cap { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #F2C14E; }
-  .im-close { width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 17px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
-  .im-stage { flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; }
-  .im-stage img { max-width: 96vw; max-height: 80dvh; border-radius: 12px; transform-origin: center center; will-change: transform; user-select: none; -webkit-user-drag: none; }
+  .im-top { display: flex; align-items: flex-start; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px; color: #F6F2E9; }
+  .im-cap { flex: 1 1 auto; min-width: 0; font-size: 12.5px; line-height: 1.55; font-weight: 600; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: #F2C14E; }
+  .im-close { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 4px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .im-stage { flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; padding: 0 12px; }
+  .im-stage img { max-width: 100%; max-height: 78dvh; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .16); transform-origin: center center; will-change: transform; user-select: none; -webkit-user-drag: none; }
   .im-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); color: #fff; }
-  .im-bar button { width: 42px; height: 42px; border-radius: 13px; background: rgba(255, 255, 255, .13); color: #fff; font-size: 19px; font-weight: 900; }
-  .im-scale { min-width: 52px; text-align: center; font-size: 13px; font-weight: 900; font-family: var(--font-num); color: #F2C14E; }
+  .im-bar button { width: 42px; height: 42px; border-radius: 6px; background: rgba(255, 255, 255, .13); color: #fff; font-size: 19px; font-weight: 600; }
+  .im-scale { min-width: 52px; text-align: center; font-size: 13px; font-weight: 600; font-family: var(--font-num); color: #F2C14E; }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(8px);
@@ -1060,8 +1060,8 @@
   mark.hl.has-note::after { content: ""; display: inline-block; width: 4px; height: 4px; margin-left: 3px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
   .img-modal { background: rgba(38, 38, 42, .96); }
   .im-cap { color: #fff; font-weight: 500; }
-  .im-close { border-radius: 6px; background: rgba(255, 255, 255, .10); }
-  .im-stage img { border-radius: 4px; }
+  .im-close { border-radius: 4px; background: rgba(255, 255, 255, .10); }
+  .im-stage img { border-radius: 4px; border: 1px solid rgba(255, 255, 255, .18); }
   .im-bar button { border-radius: 6px; background: rgba(255, 255, 255, .10); font-weight: 500; }
   .im-scale { color: #fff; font-weight: 600; }
   .toast { bottom: calc(76px + env(safe-area-inset-bottom)); padding: 10px 14px; border-radius: 6px; background: var(--text); color: var(--ground); font-size: 12px; font-weight: 600; box-shadow: none; }
@@ -1150,7 +1150,7 @@
   /* image captions — plain grey line, no pill/chip, no overlay button */
   .figure-zoom { display: none !important; }
   .figure-cap, .figure-cap[data-tts] { display: block; margin-top: 10px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: 12px !important; line-height: 1.5; font-weight: 400; color: var(--faint); }
-  .figure-frame { background: var(--ground-2); border: 1px solid var(--line); border-radius: 10px; }
+  .figure-frame { background: var(--card); border: 1px solid var(--line); border-radius: 4px; }
   /* dark mode — invert white-paper scan diagrams so they sit naturally on the charcoal canvas */
   html:not([data-theme="light"]) .figure-frame img.img-scan,
   html:not([data-theme="light"]) .im-stage img.img-scan { filter: invert(0.90) hue-rotate(180deg) contrast(0.95); }
@@ -1297,6 +1297,22 @@
   .n-flow-text { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.65; color: var(--quiet); }
   .n-flow-ref { margin-top: 5px; font-family: var(--font-num); font-size: 10.5px; font-weight: 500; color: var(--faint); }
   .n-flow-cap { margin-top: 10px; font-size: 11px; line-height: 1.55; color: var(--faint); }
+
+  /* sections[].trees — 책 속 스캔 구조 도식 대신 네이티브 계층 카드 (1px 화이트/스페이스 그레이) */
+  .n-tree-wrap { margin: 18px 0 22px; }
+  .n-tree-lead { margin: 0 0 12px; font-size: 12.5px; line-height: 1.65; color: var(--quiet); }
+  .n-tree { padding: 12px 13px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .nt-root { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--ground-2); }
+  .nt-root .nt-label { font-size: 14px; font-weight: 700; }
+  .nt-children { list-style: none; margin: 0 0 0 12px; padding: 0 0 0 14px; border-left: 1px solid var(--line-strong); }
+  .nt-children > .nt-item:first-child { margin-top: 10px; }
+  .nt-item { position: relative; padding-bottom: 9px; }
+  .nt-item:last-child { padding-bottom: 0; }
+  .nt-item::before { content: ""; position: absolute; left: -14px; top: 14px; width: 12px; height: 1px; background: var(--line-strong); }
+  .nt-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .nt-label { font-size: 13.5px; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
+  .nt-text { font-size: 12px; line-height: 1.5; color: var(--quiet); }
+  .nt-children .nt-children { margin-top: 6px; margin-left: 10px; }
 
   /* ============================================================
      완료 · 읽기 확인 퀴즈 모달
@@ -3027,6 +3043,32 @@
     h += '</div>';
     return h;
   }
+  // sections[].trees — 책 속 스캔 구조 도식을 네이티브 계층 카드로 (1px 레일 + 들여쓰기 트리)
+  function nativeTreeHtml(tn) {
+    if (!tn || !tn.root) return '';
+    function nodeHtml(nd) {
+      var s = '<li class="nt-item"><div class="nt-row"><span class="nt-label" data-tts>' + esc(nd.label || '') + '</span>' +
+        (nd.text ? '<span class="nt-text">' + esc(nd.text) + '</span>' : '') + '</div>';
+      if (nd.children && nd.children.length) s += '<ul class="nt-children">' + nd.children.map(nodeHtml).join('') + '</ul>';
+      return s + '</li>';
+    }
+    var root = tn.root;
+    var h = '<div class="n-tree-wrap"' + (tn.id ? ' data-tree-id="' + esc(tn.id) + '"' : '') + '>';
+    if (tn.title || tn.kicker) {
+      h += '<div class="n-flow-head">';
+      if (tn.kicker) h += '<span class="n-flow-kicker">' + esc(tn.kicker) + '</span>';
+      if (tn.title) h += '<span class="n-flow-title">' + esc(tn.title) + '</span>';
+      h += '</div>';
+    }
+    if (tn.lead) h += '<p class="n-tree-lead" data-tts>' + esc(tn.lead) + '</p>';
+    h += '<div class="n-tree"><div class="nt-root"><span class="nt-label" data-tts>' + esc(root.label || '') + '</span>' +
+      (root.text ? '<span class="nt-text">' + esc(root.text) + '</span>' : '') + '</div>';
+    if (root.children && root.children.length) h += '<ul class="nt-children">' + root.children.map(nodeHtml).join('') + '</ul>';
+    h += '</div>';
+    if (tn.caption) h += '<div class="n-flow-cap">' + esc(tn.caption) + '</div>';
+    h += '</div>';
+    return h;
+  }
   function figureHtml(it, imgId, opts) {
     var img = findImage(it, imgId);
     if (!img) return '';
@@ -3105,13 +3147,13 @@
       diagramIds.push(im.id);
     });
     diagramIds.forEach(function (id) {
-      var img = findImage(it, id);
-      if (!img) return;
       if (id === 'img_timeline') {
         var tl = nativeTimelineHtml(it);
         if (tl) h += tl;
         return;
       }
+      var img = findImage(it, id);
+      if (!img) return;
       h += '<div class="diagram-card">' + figureHtml(it, id, { note: true }) + '</div>';
     });
     h += '</div>';
@@ -3181,6 +3223,7 @@
     var imgs = s.images || [];
     var tbls = s.tables || [];
     var flows = s.flows || [];
+    var trees = s.trees || [];
     for (var i = 0; i < paras.length; i++) {
       h += '<p class="para" data-tts>' + esc(paras[i]) + '</p>';
       imgs.forEach(function (im) {
@@ -3194,6 +3237,9 @@
       flows.forEach(function (fl) {
         if ((fl.afterParagraph == null ? 0 : Number(fl.afterParagraph)) === i) h += nativeFlowHtml(fl);
       });
+      trees.forEach(function (tn) {
+        if ((tn.afterParagraph == null ? 0 : Number(tn.afterParagraph)) === i) h += nativeTreeHtml(tn);
+      });
     }
     tbls.forEach(function (tb) {
       var ap = tb.afterParagraph == null ? 0 : Number(tb.afterParagraph);
@@ -3202,6 +3248,10 @@
     flows.forEach(function (fl) {
       var ap = fl.afterParagraph == null ? 0 : Number(fl.afterParagraph);
       if (!(ap >= 0 && ap < paras.length)) h += nativeFlowHtml(fl);
+    });
+    trees.forEach(function (tn) {
+      var ap = tn.afterParagraph == null ? 0 : Number(tn.afterParagraph);
+      if (!(ap >= 0 && ap < paras.length)) h += nativeTreeHtml(tn);
     });
     var extras = [];
     if (s.notes && s.notes.length) s.notes.forEach(function (n) { extras.push(n); });
