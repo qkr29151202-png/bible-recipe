@@ -11,6 +11,7 @@
 ## 1. 파일
 - `index.html` — 단일 파일 앱(CSS·JS 인라인). Firestore REST만 사용.
 - `manifest.json`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png`
+- `assets/geo/` — 01강 `지도` 팝업용 공개 출처 지도·현장 사진 WebP(책 본문 크롭이 아니므로 저장소에 둔다 — `.gitignore`의 `*.webp` 예외). `r01-map.webp`(900×1818, Sémhur `Near East topographic map-blank.svg` 크롭·저채도 보정), `r01-eden.webp`(이라크 남부 메소포타미아 습지, Taisir Mahdi), `r01-ararat.webp`(튀르키예 아그리산, Mdegirmenci38), `r01-babel.webp`(바빌론 유적, Osama Shukir Muhammed Amin) — 모두 Wikimedia Commons CC BY-SA 4.0, 캡션에 출처 표기.
 - `scripts/recipe_quick.py` — 목록/템플릿/업로드/조회 CLI
 - (개발 검증 스크립트는 저장소 밖 워크스페이스에 둔다)
 
@@ -120,3 +121,4 @@
 
 - 부록 서랍: 홈·목차 상단 `.ref-bar`(`#ref-orient` / `#ref-maps`) → `openDrawer(tab)` → `#drawer`(전체 화면, z 70). 상태 `state.appendix`·`state.maps{}`·`state.drawer{open,tab,mapId,err,mapErr}`. `renderDrawer()` → 오리엔테이션 `orientationHtml()` 또는 지도 목록 `mapsListHtml()` → 지도 상세 `renderMapDetail(id)`(`ensureMap`로 `bible_recipe_maps/mapNN` 지연 로드). `d-back`은 상세→목록→닫기, 탭 `.d-tab[data-dtab]` 전환, Esc도 같은 우선순위. `openImgModal(imgId, doc)`의 둘째 인자로 지도 문서를 넘긴다(없으면 `state.current`).
 - 자동 최신화: `checkForUpdate()` (30s 쿨다운, sessionStorage 가드, `?v=<serverVer>` replace).
+- **지도 팝업(`#map-modal`)**: 뷰어 하단 바 `[🔊] [✏️] [지도]` 의 `#v-map-btn`(1.2px 선 지도 아이콘) → `openMapModal()`. `r01`은 `R01_EVENT_MAP`(베이스 `assets/geo/r01-map.webp`, `viewBox="0 0 1010 2040"` 기준 핀 ①에덴 ②아라랏산 ③바빌론 % 좌표 + 점선 경로 SVG + 카드 사진 `r01-eden/ararat/babel.webp`)을 띄운다 — 핀/하단 스텝 칩(`.mm-chip`) 탭 → `mmSelect(i)`가 카드(사건 요약·현재 지명·현장 사진, 사진 탭 시 `openImgModalSrc`)를 갱신하고 핀으로 스크롤. 다른 레시피(r02~r05)는 강의 `images[]` 중 id에 `map`이 든 지도 + 부록 `bible_recipe_maps/map01~09`(`ensureMap` 지연 로드)를 페이지로 묶어 `mmPageGo(±1)`(좌우 버튼·스와이프·←/→ 키)로 넘기고 지도 탭 → `openImgModal`. `Esc`·`mm-close`·`mm-back` → `closeMapModal()`(뷰어 닫기·잠그기에서도 함께 닫힘).

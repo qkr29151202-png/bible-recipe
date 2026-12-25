@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-1435">
+<meta name="app-version" content="20261225-1445">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1362,6 +1362,79 @@
   .dm-actions .dm-primary { flex: 1 1 auto; width: auto; min-width: 0; height: 44px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
   .dm-downgrade { flex: 0 0 auto; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; font-size: 11.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
   .dm-downgrade:disabled { opacity: .5; }
+
+  /* ============================================================
+     MAP MODAL — 지도 팝업 (01 · 원역사 사건 지도 · 강의/부록 지도)
+     ============================================================ */
+  :root { --pin: #E8551A; --pin-soft: rgba(232, 85, 26, .22); }
+  html[data-theme="light"] { --pin: #E8551A; --pin-soft: rgba(232, 85, 26, .16); }
+  .map-modal { position: fixed; inset: 0; z-index: 85; display: flex; flex-direction: column; background: var(--ground); animation: drawerUp .22s ease both; }
+  .mm-top { flex: 0 0 auto; background: var(--ground); border-bottom: 1px solid var(--line); }
+  .mm-top .v-head { grid-template-columns: 44px 1fr 44px; }
+  .mm-body { flex: 1 1 auto; position: relative; min-height: 0; overflow: hidden; }
+
+  /* ---- 01 · 원역사 사건 지도 ---- */
+  .mm-events { position: absolute; inset: 0; }
+  .mm-scroll { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 10px 12px 0; }
+  .mm-map-frame { position: relative; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; background: #F1EDE2; }
+  .mm-map { position: relative; width: 100%; aspect-ratio: 1010 / 2040; }
+  .mm-map-img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+  .mm-route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .mm-route-halo { fill: none; stroke: rgba(255, 255, 255, .88); stroke-width: 9; stroke-linecap: round; stroke-dasharray: .01 18; }
+  .mm-route-line { fill: none; stroke: var(--pin); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: .01 18; }
+  .mm-geo { position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: rgba(66, 78, 88, .78); text-shadow: 0 0 3px rgba(255, 255, 255, .92), 0 0 6px rgba(255, 255, 255, .72); pointer-events: none; white-space: nowrap; }
+  .mm-geo-region { font-size: 11px; font-weight: 800; letter-spacing: .2em; color: rgba(92, 104, 94, .64); }
+  .mm-pins { position: absolute; inset: 0; }
+  .mm-pin { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; color: #1C1C1E; border: 1.5px solid rgba(28, 28, 30, .5); box-shadow: 0 2px 8px rgba(0, 0, 0, .22); font-family: var(--font-num); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0; z-index: 3; transition: background .18s, box-shadow .18s, color .18s, border-color .18s; }
+  .mm-pin.active { background: var(--pin); color: #FFFFFF; border-color: #FFFFFF; box-shadow: 0 0 0 5px var(--pin-soft), 0 2px 10px rgba(0, 0, 0, .3); }
+  .mm-pin-tag { position: absolute; top: 50%; transform: translateY(-50%); padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(28, 28, 30, .12); background: rgba(255, 255, 255, .9); color: #1C1C1E; font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; }
+  .mm-pin[data-side="right"] .mm-pin-tag { left: calc(100% + 6px); }
+  .mm-pin[data-side="left"] .mm-pin-tag { right: calc(100% + 6px); }
+  .mm-pin.active .mm-pin-tag { background: var(--pin); border-color: var(--pin); color: #FFFFFF; }
+  .mm-credit { padding: 6px 2px 0; font-size: 9.5px; font-weight: 500; color: var(--faint); letter-spacing: .01em; } 
+  .mm-pad { height: 360px; }
+
+  .mm-card { position: absolute; left: 10px; right: 10px; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 5; background: var(--card); border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
+  html[data-theme="light"] .mm-card { box-shadow: 0 8px 24px rgba(17, 17, 17, .12); }
+  .mm-photo { position: relative; display: block; width: 100%; height: 96px; padding: 0; border: 0; background: var(--ground-2); overflow: hidden; }
+  .mm-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mm-card-body { padding: 9px 12px 9px; }
+  .mm-card-head { display: flex; align-items: center; gap: 6px; }
+  .mm-no { flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; background: var(--pin); color: #FFFFFF; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .mm-card-title { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -.03em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mm-card-ref { flex: 0 0 auto; font-size: 10px; font-weight: 500; color: var(--faint); white-space: nowrap; }
+  .mm-card-sum { margin: 6px 0 6px; font-size: 11.5px; line-height: 1.6; color: var(--quiet); letter-spacing: -.01em; word-break: keep-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .mm-card-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .mm-now-k { flex: 0 0 auto; font-size: 9.5px; font-weight: 700; letter-spacing: .08em; color: var(--pin); }
+  .mm-now-v { font-size: 11px; font-weight: 600; line-height: 1.45; color: var(--text); word-break: keep-all; }
+  .mm-now-note { font-style: normal; font-size: 10px; font-weight: 500; color: var(--faint); }
+  .mm-card-cap { margin-top: 4px; font-size: 9.5px; line-height: 1.45; color: var(--faint); letter-spacing: .01em; }
+
+  .mm-chips { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; gap: 6px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--ground); border-top: 1px solid var(--line); }
+  .mm-chip { flex: 1 1 0; min-width: 0; height: 40px; border: 1px solid var(--line-strong); border-radius: 6px; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; overflow: hidden; }
+  .mm-chip-no { font-family: var(--font-num); font-size: 10.5px; font-weight: 700; color: var(--faint); }
+  .mm-chip.active { background: var(--pin); border-color: var(--pin); color: #FFFFFF; }
+  .mm-chip.active .mm-chip-no { color: rgba(255, 255, 255, .85); }
+
+  /* ---- 다른 강의 · 부록 지도 페이지 ---- */
+  .mm-doc { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .mm-doc-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 14px 16px calc(96px + env(safe-area-inset-bottom)); }
+  .mm-doc-kicker { font-size: 10px; font-weight: 600; letter-spacing: .1em; color: var(--faint); }
+  .mm-doc-title { margin: 6px 0 8px; font-size: calc(var(--fs) * 1.3); line-height: 1.24; font-weight: 800; letter-spacing: -.035em; color: var(--text); word-break: keep-all; }
+  .mm-doc-lead { margin: 0 0 12px; font-size: 13px; line-height: 1.72; color: var(--quiet); word-break: keep-all; }
+  .mm-doc-fig { margin: 12px 0 0; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; background: var(--card); }
+  .mm-doc-fig img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+  .mm-doc-cap { margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
+  .mm-doc-note { margin-top: 10px; font-size: 12px; line-height: 1.65; color: var(--quiet); word-break: keep-all; }
+  .mm-doc-hint { margin-top: 14px; font-size: 10.5px; line-height: 1.5; color: var(--faint); letter-spacing: .01em; }
+  .mm-doc-loading { padding: 44px 0; text-align: center; font-size: 12.5px; color: var(--faint); }
+  .mm-doc-error { padding: 36px 0; text-align: center; font-size: 13px; line-height: 1.7; color: var(--quiet); }
+  .mm-doc-error button { margin-top: 12px; height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text); }
+  .mm-pager { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); box-shadow: 0 8px 24px rgba(0, 0, 0, .22); z-index: 6; }
+  html[data-theme="light"] .mm-pager { box-shadow: 0 6px 20px rgba(17, 17, 17, .1); }
+  .mm-pg-btn { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 400; color: var(--text); }
+  .mm-pg-btn:disabled { opacity: .25; }
+  .mm-pg-count { min-width: 56px; text-align: center; font-size: 12px; font-weight: 600; color: var(--quiet); }
 </style>
 </head>
 <body>
@@ -1534,6 +1607,7 @@
       <div class="vb-side vb-left">
         <button id="tts-btn" class="v-ico-btn" type="button" aria-label="읽어주기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
         <button id="memo-btn" class="v-ico-btn" type="button" aria-label="메모"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
+        <button id="v-map-btn" class="v-ico-btn" type="button" aria-label="지도"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.6v12.8L9 17l6 2.4 6-2.6V4.2L15 6.6 9 4Z"/><path d="M9 4v12.9"/><path d="M15 6.6v12.8"/></svg></button>
       </div>
       <div class="vb-nav">
         <button id="v-prev" class="nav-btn" type="button" aria-label="이전 카드"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -1659,6 +1733,51 @@
   </div>
 </div>
 
+<!-- ============ MAP MODAL (지도 팝업 — 01 원역사 사건 지도 · 강의/부록 지도) ============ -->
+<div id="map-modal" class="map-modal" hidden>
+  <div class="mm-top">
+    <div class="v-head">
+      <button id="mm-back" class="v-back" type="button" aria-label="지도 닫기">‹</button>
+      <div class="v-title-wrap">
+        <div class="v-title" id="mm-title">지도</div>
+        <div class="v-sub" id="mm-sub"></div>
+      </div>
+      <div class="v-head-actions"><button id="mm-close" class="v-head-btn d-x" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    </div>
+  </div>
+  <div class="mm-body" id="mm-body">
+    <div id="mm-events" class="mm-events" hidden>
+      <div class="mm-scroll" id="mm-scroll">
+        <div class="mm-map-frame">
+          <div class="mm-map" id="mm-map">
+            <img id="mm-map-img" class="mm-map-img" src="assets/geo/r01-map.webp?v=20261225-1445" alt="고대 근동 지형도 — 메소포타미아(티그리스·유프라테스강)에서 아라랏산, 바빌론까지" draggable="false">
+            <svg class="mm-route" viewBox="0 0 1010 2040" preserveAspectRatio="none" aria-hidden="true">
+              <path class="mm-route-halo" d="M 837 1876 C 848 1874, 900 1894, 901 1866 C 902 1838, 889 1755, 840 1710 C 791 1665, 690 1641, 609 1598 C 528 1555, 414 1506, 357 1454 C 300 1402, 289 1325, 268 1284 C 247 1243, 256 1276, 233 1207 C 210 1138, 140 984, 130 869 C 120 754, 145 631, 170 520 C 195 409, 260 254, 278 201 C 288 276, 315 500, 335 650 C 355 800, 393 941, 400 1100 C 407 1259, 380 1521, 376 1605"/>
+              <path class="mm-route-line" d="M 837 1876 C 848 1874, 900 1894, 901 1866 C 902 1838, 889 1755, 840 1710 C 791 1665, 690 1641, 609 1598 C 528 1555, 414 1506, 357 1454 C 300 1402, 289 1325, 268 1284 C 247 1243, 256 1276, 233 1207 C 210 1138, 140 984, 130 869 C 120 754, 145 631, 170 520 C 195 409, 260 254, 278 201 C 288 276, 315 500, 335 650 C 355 800, 393 941, 400 1100 C 407 1259, 380 1521, 376 1605"/>
+            </svg>
+            <span class="mm-geo" style="left:73.8%;top:83.1%;--rot:22deg">티그리스강</span>
+            <span class="mm-geo" style="left:46.0%;top:84.3%;--rot:55deg">유프라테스강</span>
+            <span class="mm-geo mm-geo-region" style="left:65.3%;top:88.2%">메소포타미아</span>
+            <div class="mm-pins" id="mm-pins"></div>
+          </div>
+        </div>
+        <div class="mm-credit">지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정</div>
+        <div class="mm-pad" id="mm-pad" aria-hidden="true"></div>
+      </div>
+      <div class="mm-card" id="mm-card"></div>
+      <div class="mm-chips" id="mm-chips" role="tablist" aria-label="사건 순서"></div>
+    </div>
+    <div id="mm-doc" class="mm-doc" hidden>
+      <div class="mm-doc-scroll" id="mm-doc-scroll"><div id="mm-doc-inner"></div></div>
+      <div class="mm-pager" id="mm-pager" hidden>
+        <button id="mm-prev" class="mm-pg-btn" type="button" aria-label="이전 지도">‹</button>
+        <span class="mm-pg-count num" id="mm-pg-count">1 / 1</span>
+        <button id="mm-next" class="mm-pg-btn" type="button" aria-label="다음 지도">›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -1728,7 +1847,8 @@
     hl: { pending: null, editing: null, color: 'yellow', barHoldUntil: 0, selTimer: null },
     bookmarkTimer: null,
     bookmarkDirty: false,
-    quiz: { open: false, mode: '', items: [], answered: {}, graded: false, passed: false, busy: false, lastSig: '' }
+    quiz: { open: false, mode: '', items: [], answered: {}, graded: false, passed: false, busy: false, lastSig: '' },
+    mapModal: { open: false, rid: '', pages: null, idx: 0, sel: 0, err: null, loadingId: '', appendixErr: false }
   };
 
   /* ============================================================
@@ -2189,6 +2309,7 @@
   function lockNow() {
     stopTtsAndClose();
     closeImgModal();
+    closeMapModal();
     closeDrawer();
     clearAppendixCache();
     $('memo-modal').hidden = true;
@@ -2505,6 +2626,301 @@
   }
 
   /* ============================================================
+     지도 팝업 — 01 · 원역사 사건 지도 · 강의/부록 지도 페이지
+     ============================================================ */
+  var R01_EVENT_MAP = {
+    title: '01 · 원역사 사건 지도',
+    sub: '창세기 1~11장 · 순서별 사건',
+    pins: [
+      {
+        no: 1, x: 82.9, y: 92.0, side: 'left', tag: '에덴 · 네 강의 발원', chip: '에덴',
+        title: '에덴 · 네 강의 발원', scripture: '창세기 2장',
+        now: '메소포타미아 (티그리스·유프라테스강 유역, 이라크)', nowNote: '학설에 따라 상·하류 추정',
+        sum: '하나님께서 아담과 하와를 위해 에덴동산을 지어 주셨다. 에덴동산으로부터 비손강·기혼강·힛데겔강(티그리스강)·유프라테스강이 흘러나온다.',
+        photo: 'assets/geo/r01-eden.webp', photoAlt: '이라크 남부 메소포타미아 습지 — 갈대와 물소, 배가 있는 강 풍경',
+        photoCap: '이라크 남부 메소포타미아 습지 · 사진 Taisir Mahdi (CC BY-SA 4.0)'
+      },
+      {
+        no: 2, x: 27.6, y: 9.8, side: 'right', tag: '아라랏산 · 노아의 방주', chip: '아라랏산',
+        title: '아라랏산 · 노아의 방주', scripture: '창세기 6~9장',
+        now: '튀르키예 동부 아그리산 (해발 5,137m)', nowNote: '',
+        sum: '노아는 하나님께서 주신 설계도대로 고페르 나무로 방주를 지었다. 홍수 심판이 끝난 뒤 방주는 아라랏산 정상에 멈추었다.',
+        photo: 'assets/geo/r01-ararat.webp', photoAlt: '눈 덮인 튀르키예 아그리산(아라랏산) 전경',
+        photoCap: '튀르키예 아그리산(아라랏산) · 사진 Mdegirmenci38 (CC BY-SA 4.0)'
+      },
+      {
+        no: 3, x: 37.2, y: 78.7, side: 'right', tag: '시날 평지 · 바벨탑', chip: '시날 평지',
+        title: '시날 평지 · 바벨탑', scripture: '창세기 11장',
+        now: '이라크 바빌(Babil)주 고대 바빌론 일대', nowNote: '',
+        sum: '홍수 후 하나님의 뜻은 ‘가라(go)’였지만 사람들은 흩어지지 않으려고 하늘에 닿는 탑을 쌓았다. 하나님이 언어를 흩으신 바벨탑 사건 — ‘바벨’은 바벨론, ‘헛소리’라는 뜻이다.',
+        photo: 'assets/geo/r01-babel.webp', photoAlt: '이라크 바빌론 고대 도시 유적 — 진흙 벽돌 유적과 야자수',
+        photoCap: '이라크 바빌론 유적 (유네스코 세계유산) · 사진 Osama Shukir Muhammed Amin (CC BY-SA 4.0)'
+      }
+    ]
+  };
+
+  function openMapModal() {
+    if (!state.authed || !state.current || $('viewer').hidden) return;
+    hideHlUi();
+    var mm = state.mapModal;
+    var it = state.current;
+    mm.open = true;
+    mm.rid = it.id;
+    mm.idx = 0;
+    mm.sel = 0;
+    mm.err = null;
+    mm.loadingId = '';
+    mm.appendixErr = false;
+    $('map-modal').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    if (it.id === 'r01') {
+      mm.pages = [{ kind: 'events' }];
+      mmRender();
+      return;
+    }
+    var pages = [];
+    (it.images || []).forEach(function (im) {
+      if (im && im.id && im.id.indexOf('map') >= 0) pages.push({ kind: 'item', imgId: im.id });
+    });
+    mm.pages = pages;
+    function appendAppendix() {
+      ((state.appendix && state.appendix.maps) || []).forEach(function (m) { mm.pages.push({ kind: 'appendix', mapId: m.id }); });
+    }
+    if (state.appendix) {
+      appendAppendix();
+      mmRender();
+      return;
+    }
+    mmRender();
+    ensureAppendix().then(function () {
+      if (!mm.open || mm.rid !== it.id || !mm.pages) return;
+      var had = mm.pages.length;
+      appendAppendix();
+      if (mm.idx >= mm.pages.length) mm.idx = 0;
+      if (!had && mm.pages.length) mmRenderDoc();
+      else mmUpdatePager();
+    }).catch(function () {
+      mm.appendixErr = true;
+      if (mm.open && mm.rid === it.id && (!mm.pages || !mm.pages.length)) mmRenderDoc();
+    });
+  }
+
+  function closeMapModal() {
+    var mm = state.mapModal;
+    if (!mm.open && $('map-modal').hidden) return;
+    mm.open = false;
+    mm.pages = null;
+    $('map-modal').hidden = true;
+    $('mm-doc-inner').innerHTML = '';
+    document.documentElement.style.overflow = state.viewerOpen ? 'hidden' : '';
+  }
+
+  function mmRender() {
+    var mm = state.mapModal;
+    var pg = mm.pages && mm.pages[mm.idx];
+    if (pg && pg.kind === 'events') { mmRenderEvents(); return; }
+    mmRenderDoc();
+  }
+
+  function mmRenderEvents() {
+    $('mm-events').hidden = false;
+    $('mm-doc').hidden = true;
+    $('mm-title').textContent = R01_EVENT_MAP.title;
+    $('mm-sub').textContent = R01_EVENT_MAP.sub;
+    var pins = R01_EVENT_MAP.pins;
+    var pinsEl = $('mm-pins'), chipsEl = $('mm-chips');
+    if (!pinsEl.children.length) {
+      var ph = '', ch = '';
+      pins.forEach(function (p, i) {
+        ph += '<button type="button" class="mm-pin" data-pin="' + i + '" data-side="' + p.side + '" style="left:' + p.x + '%;top:' + p.y + '%" aria-label="' + esc(p.no + ' ' + p.title) + '" aria-pressed="false">' +
+          '<span class="mm-pin-no num">' + p.no + '</span><span class="mm-pin-tag">' + esc(p.tag) + '</span></button>';
+        ch += '<button type="button" class="mm-chip" data-chip="' + i + '" role="tab" aria-selected="false"><span class="mm-chip-no num">' + p.no + '</span>' + esc(p.chip) + '</button>';
+      });
+      pinsEl.innerHTML = ph;
+      chipsEl.innerHTML = ch;
+    }
+    mmSelect(state.mapModal.sel || 0, true);
+  }
+
+  function mmSelect(idx, fromOpen) {
+    var pins = R01_EVENT_MAP.pins;
+    if (!(idx >= 0 && idx < pins.length)) return;
+    state.mapModal.sel = idx;
+    qsa('#mm-pins .mm-pin').forEach(function (b, i) {
+      var on = i === idx;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    qsa('#mm-chips .mm-chip').forEach(function (b, i) {
+      var on = i === idx;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    mmRenderCard(pins[idx]);
+    mmLayoutPad();
+    if (fromOpen) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { mmScrollToPin(idx, true); });
+      });
+    } else {
+      mmScrollToPin(idx, false);
+    }
+  }
+
+  function mmRenderCard(p) {
+    var c = $('mm-card');
+    if (!c) return;
+    c.innerHTML =
+      '<button type="button" class="mm-photo" data-mm-photo aria-label="현장 사진 크게 보기"><img src="' + esc(p.photo) + '" alt="' + esc(p.photoAlt) + '"></button>' +
+      '<div class="mm-card-body">' +
+        '<div class="mm-card-head"><span class="mm-no num">' + p.no + '</span><span class="mm-card-title">' + esc(p.title) + '</span><span class="mm-card-ref">' + esc(p.scripture) + '</span></div>' +
+        '<p class="mm-card-sum">' + esc(p.sum) + '</p>' +
+        '<div class="mm-card-now"><span class="mm-now-k">현재 지명</span><span class="mm-now-v">' + esc(p.now) + '</span>' +
+          (p.nowNote ? '<em class="mm-now-note">' + esc(p.nowNote) + '</em>' : '') + '</div>' +
+        '<div class="mm-card-cap">' + esc(p.photoCap) + '</div>' +
+      '</div>';
+  }
+
+  function mmLayoutPad() {
+    var pad = $('mm-pad');
+    if (!pad) return;
+    var h = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0) + 36;
+    pad.style.height = h + 'px';
+  }
+
+  function mmScrollToPin(idx, instant) {
+    var sc = $('mm-scroll');
+    var pinEl = document.querySelector('#mm-pins .mm-pin[data-pin="' + idx + '"]');
+    if (!sc || !pinEl) return;
+    var bodyH = $('mm-body').clientHeight;
+    var bottomH = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0) + 10;
+    var visible = Math.max(180, bodyH - bottomH);
+    var scRect = sc.getBoundingClientRect(), pRect = pinEl.getBoundingClientRect();
+    var pinY = pRect.top + pRect.height / 2 - scRect.top + sc.scrollTop;
+    var target = clamp(pinY - visible * 0.46, 0, Math.max(0, sc.scrollHeight - sc.clientHeight));
+    try {
+      if (instant) sc.scrollTop = target;
+      else sc.scrollTo({ top: target, behavior: 'smooth' });
+    } catch (e) { sc.scrollTop = target; }
+  }
+
+  function mmUpdatePager() {
+    var mm = state.mapModal;
+    var pages = mm.pages || [];
+    var pager = $('mm-pager');
+    if (!pager) return;
+    var multi = pages.length > 1;
+    pager.hidden = !multi;
+    if (multi) {
+      $('mm-pg-count').textContent = Math.min(mm.idx + 1, pages.length) + ' / ' + pages.length;
+      $('mm-prev').disabled = mm.idx <= 0;
+      $('mm-next').disabled = mm.idx >= pages.length - 1;
+    }
+  }
+
+  function mmItemPageHtml(it, im) {
+    if (!im) return '<div class="mm-doc-error">강의 지도를 찾을 수 없어요.</div>';
+    return '<div class="mm-doc-kicker">' + esc((it.no ? pad2(it.no) + ' · ' : '') + (it.title || '') + ' 강의 지도') + '</div>' +
+      '<h1 class="mm-doc-title">' + esc(im.caption || '강의 지도') + '</h1>' +
+      '<figure class="mm-doc-fig"><img src="' + esc(im.data) + '" alt="' + esc(im.alt || im.caption || '') + '" data-zoom="' + esc(im.id) + '"></figure>' +
+      (im.note ? '<div class="mm-doc-note">' + esc(im.note) + '</div>' : '') +
+      '<div class="mm-doc-hint">지도를 누르면 크게 확대돼요 · 좌우로 넘겨 다음 지도 보기</div>';
+  }
+
+  function mmAppendixPageHtml(m) {
+    var h = '<div class="mm-doc-kicker">성경 지도 ' + pad2(m.no) + ' · p' + esc(m.page) + (m.track ? ' · ' + esc(m.track) : '') + '</div>' +
+      '<h1 class="mm-doc-title">' + esc(m.title) + '</h1>' +
+      (m.lead ? '<p class="mm-doc-lead">' + esc(m.lead) + '</p>' : '');
+    (m.images || []).forEach(function (im) {
+      h += '<figure class="mm-doc-fig"><img src="' + esc(im.data) + '" alt="' + esc(im.alt || im.caption || m.title) + '" data-zoom="' + esc(im.id) + '"></figure>' +
+        (im.caption ? '<div class="mm-doc-cap">' + esc(im.caption) + '</div>' : '');
+    });
+    h += '<div class="mm-doc-hint">지도를 누르면 크게 확대돼요 · 좌우로 넘겨 다른 지도 보기</div>';
+    return h;
+  }
+
+  function mmLoadMap(id) {
+    var mm = state.mapModal;
+    if (state.maps[id]) { mmRenderDoc(); return; }
+    if (mm.loadingId === id) return;
+    mm.loadingId = id;
+    ensureMap(id).then(function () {
+      if (mm.loadingId === id) mm.loadingId = '';
+      if (mm.open && mm.pages && mm.pages[mm.idx] && mm.pages[mm.idx].mapId === id) mmRenderDoc();
+    }).catch(function () {
+      if (mm.loadingId === id) mm.loadingId = '';
+      mm.err = id;
+      if (mm.open && mm.pages && mm.pages[mm.idx] && mm.pages[mm.idx].mapId === id) mmRenderDoc();
+    });
+  }
+
+  function mmRenderDoc() {
+    $('mm-events').hidden = true;
+    $('mm-doc').hidden = false;
+    var mm = state.mapModal;
+    var pages = mm.pages || [];
+    var pg = pages[mm.idx];
+    var inner = $('mm-doc-inner');
+    mmUpdatePager();
+    if (!pg) {
+      $('mm-title').textContent = '지도';
+      $('mm-sub').textContent = '';
+      if (!state.appendix && !mm.appendixErr) inner.innerHTML = '<div class="mm-doc-loading">불러오는 중…</div>';
+      else inner.innerHTML = '<div class="mm-doc-error">지도를 불러오지 못했어요.</div>';
+      return;
+    }
+    if (pg.kind === 'item') {
+      var it = state.current || {};
+      var im = findImage(it, pg.imgId);
+      $('mm-title').textContent = (it.no ? pad2(it.no) + ' · ' : '') + '강의 지도';
+      $('mm-sub').textContent = (it.title || '') + (it.scripture ? ' · ' + it.scripture : '');
+      inner.innerHTML = mmItemPageHtml(it, im);
+      return;
+    }
+    var m = state.maps[pg.mapId];
+    if (m) {
+      $('mm-title').textContent = m.title || '성경 지도';
+      $('mm-sub').textContent = '성경 지도 ' + pad2(m.no) + ' · p' + m.page;
+      inner.innerHTML = mmAppendixPageHtml(m);
+      return;
+    }
+    var meta = (state.appendix && state.appendix.maps) || [];
+    var info = null;
+    for (var i = 0; i < meta.length; i++) { if (meta[i].id === pg.mapId) { info = meta[i]; break; } }
+    $('mm-title').textContent = info ? info.title : '성경 지도';
+    $('mm-sub').textContent = info ? ('성경 지도 ' + pad2(info.no) + ' · p' + info.page) : '';
+    if (mm.err === pg.mapId) {
+      inner.innerHTML = '<div class="mm-doc-error">지도를 불러오지 못했어요.<br><button type="button" data-mm-retry>다시 시도</button></div>';
+      return;
+    }
+    inner.innerHTML = '<div class="mm-doc-loading">불러오는 중…</div>';
+    mmLoadMap(pg.mapId);
+  }
+
+  function mmPageGo(d) {
+    var mm = state.mapModal;
+    if (!mm.open) return;
+    var pages = mm.pages || [];
+    if (pages.length < 2) return;
+    var n = mm.idx + d;
+    if (n < 0 || n >= pages.length) return;
+    mm.idx = n;
+    mm.err = null;
+    mmRender();
+    try { $('mm-doc-scroll').scrollTop = 0; } catch (e) {}
+  }
+
+  function openImgModalSrc(src, alt, caption) {
+    $('im-img').src = src;
+    $('im-img').alt = alt || '';
+    $('im-img').classList.remove('img-scan');
+    $('im-cap').textContent = caption || '';
+    state.zoom.scale = 1; state.zoom.tx = 0; state.zoom.ty = 0; state.zoom.drag = null; state.zoom.pinch = null;
+    applyZoom();
+    $('img-modal').hidden = false;
+  }
+
+  /* ============================================================
      앱 진입 · 탭
      ============================================================ */
   function enterApp() {
@@ -2677,6 +3093,7 @@
   }
   function closeViewer(silent) {
     if (!state.viewerOpen && $('viewer').hidden) return;
+    closeMapModal();
     closeDoneModal();
     stopTtsAndClose();
     hideHlUi();
@@ -5243,6 +5660,50 @@
     $('memo-close').addEventListener('click', function () { $('memo-modal').hidden = true; });
     $('memo-save').addEventListener('click', saveMemo);
 
+    // 지도 팝업 — 01 원역사 사건 지도 · 강의/부록 지도
+    $('v-map-btn').addEventListener('click', openMapModal);
+    $('mm-close').addEventListener('click', closeMapModal);
+    $('mm-back').addEventListener('click', closeMapModal);
+    $('mm-prev').addEventListener('click', function () { mmPageGo(-1); });
+    $('mm-next').addEventListener('click', function () { mmPageGo(1); });
+    $('mm-pins').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.mm-pin') : null;
+      if (b) mmSelect(Number(b.getAttribute('data-pin')));
+    });
+    $('mm-chips').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.mm-chip') : null;
+      if (b) mmSelect(Number(b.getAttribute('data-chip')));
+    });
+    $('mm-card').addEventListener('click', function (e) {
+      var ph = e.target.closest ? e.target.closest('[data-mm-photo]') : null;
+      if (!ph) return;
+      var p = R01_EVENT_MAP.pins[state.mapModal.sel];
+      if (p) openImgModalSrc(p.photo, p.photoAlt, p.title);
+    });
+    $('mm-doc-inner').addEventListener('click', function (e) {
+      var r = e.target.closest ? e.target.closest('[data-mm-retry]') : null;
+      if (r) { state.mapModal.err = null; mmRenderDoc(); return; }
+      var z = e.target.closest ? e.target.closest('[data-zoom]') : null;
+      if (!z) return;
+      var mm = state.mapModal;
+      var pg = mm.pages && mm.pages[mm.idx];
+      if (!pg) return;
+      if (pg.kind === 'item') openImgModal(z.getAttribute('data-zoom'));
+      else if (pg.kind === 'appendix') openImgModal(z.getAttribute('data-zoom'), state.maps[pg.mapId]);
+    });
+    (function () {
+      var el = $('mm-doc'), sx = 0, sy = 0, st = 0;
+      el.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+      }, { passive: true });
+      el.addEventListener('touchend', function (e) {
+        if (e.changedTouches.length !== 1) return;
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - st < 650) mmPageGo(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+
     // 읽어주기 — 성우 오디오(MP3)만. 오디오가 없는 레시피는 버튼 disabled + 클릭 시 안내 토스트.
     $('tts-btn').addEventListener('click', function () {
       if (this.disabled) { showToast('성우 오디오 준비 중입니다'); return; }
@@ -5254,7 +5715,7 @@
     if (ttsWrap) ttsWrap.addEventListener('click', function (e) {
       var tb = $('tts-btn');
       if (!tb || !tb.disabled) return;
-      if (e.target && e.target.closest && e.target.closest('#memo-btn')) return;
+      if (e.target && e.target.closest && e.target.closest('#memo-btn, #v-map-btn')) return;
       showToast('성우 오디오 준비 중입니다');
     });
     $('tts-play').addEventListener('click', ttsToggle);
@@ -5391,6 +5852,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!$('img-modal').hidden) { closeImgModal(); return; }
+        if (!$('map-modal').hidden) { closeMapModal(); return; }
         if (!$('done-modal').hidden) { closeDoneModal(); return; }
         if (!$('drawer').hidden) {
           if (state.drawer.mapId) { state.drawer.mapId = null; state.drawer.mapErr = null; renderDrawer(); }
@@ -5401,6 +5863,11 @@
         if (!$('memo-modal').hidden) { $('memo-modal').hidden = true; return; }
         if (!$('fs-modal').hidden) { $('fs-modal').hidden = true; return; }
         if (state.viewerOpen) { closeViewer(); return; }
+      }
+      if (!$('map-modal').hidden) {
+        if (e.key === 'ArrowRight') mmPageGo(1);
+        if (e.key === 'ArrowLeft') mmPageGo(-1);
+        return;
       }
       if (!state.viewerOpen) return;
       if (!$('hl-modal').hidden) return;

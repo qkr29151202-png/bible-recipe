@@ -5,6 +5,8 @@ tests/test_output.txt
 seed*.json
 *.webp
 !icon*.png
+# 공개 출처 지도·현장 사진(CC/PD)은 리포에 둔다 — 책 본문 크롭이 아니다
+!assets/geo/*.webp
 
 # 낭독 오디오(MP3)는 Firestore bible_recipe_audio 에만 둔다 — 저장소 커밋 금지
 audio/
