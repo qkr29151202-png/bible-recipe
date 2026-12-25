@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="통성경">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-1535">
+<meta name="app-version" content="20261225-1625">
 <script>try { if (localStorage.getItem('bible_recipe_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_recipe_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1128,10 +1128,10 @@
 
   /* overview meta table + editorial quote */
   .meta-table { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 0 22px; }
-  .meta-row { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .meta-row { display: flex; align-items: baseline; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
   .meta-row:last-child { border-bottom: 0; }
-  .meta-k { font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: .03em; white-space: nowrap; }
-  .meta-v { font-size: 12.5px; font-weight: 400; line-height: 1.55; color: var(--text); word-break: keep-all; }
+  .meta-k { flex: 0 0 70px; min-width: 70px; font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: .03em; white-space: nowrap; }
+  .meta-v { flex: 1 1 0; min-width: 0; font-size: 12.5px; font-weight: 400; line-height: 1.55; color: var(--text); word-break: keep-all; }
 
   /* native 1px tables — 책 속 저화질 스캔 표·비교표 재구성 */
   .n-tbl-wrap { margin: 18px 0 22px; }
@@ -4942,16 +4942,18 @@
   }
   // 한 블록의 텍스트를 문장 범위로 나눠 각 leaf 안에 <span class="tts-sent" data-seg="N"> 로 감싼다. 반환: 다음 문장 번호
   function wrapBlockSentences(block, segStart) {
-    var leaves = segLeavesOf(block);
+    // meta-row 는 라벨(.meta-k)·값(.meta-v) span 구조를 살려 두고 각 span 안쪽 글만 문장으로 감싼다
+    var isMeta = block.matches('.meta-row');
+    var leaves = isMeta ? qsa('.meta-k, .meta-v', block) : segLeavesOf(block);
     if (!leaves || !leaves.length) return segStart;
     var parts = leaves.map(function (el) { return el.textContent || ''; });
-    var text = parts.join(' ');
+    var text = isMeta ? parts.join('') : parts.join(' ');
     var ranges = splitSentenceRanges(text);
     if (!ranges.length) return segStart;
     var offs = [], acc = 0;
     for (var li = 0; li < parts.length; li++) {
       offs.push([acc, acc + parts[li].length]);
-      acc += parts[li].length + 1;
+      acc += parts[li].length + (isMeta ? 0 : 1);
     }
     for (var l = 0; l < leaves.length; l++) {
       var S = parts[l], ga = offs[l][0], out = '', pos = 0;
